@@ -113,6 +113,49 @@ class CaptainActor {
   Future<void> goOffline() async => api.call('POST', '/driver/duty', {'online': false}).catchError((_) => null);
 }
 
+/// The world's partner, played through `/vendor` (the calls QuikFly Partner makes).
+class PartnerActor {
+  PartnerActor._(this.api);
+  final ApiActor api;
+
+  static Future<PartnerActor> signIn() async => PartnerActor._(await ApiActor.person(People.partnerPhone));
+
+  Future<Map<String, dynamic>> fleet() async => await api.call('GET', '/vendor/fleet') as Map<String, dynamic>;
+
+  /// The world's captain (the driver with the captain's number) as the fleet lists it.
+  Future<Map<String, dynamic>> captain() async =>
+      ((await fleet())['drivers'] as List).cast<Map<String, dynamic>>().firstWhere((d) => d['phone'] == '+91 ${People.captainPhone}');
+
+  /// The world's car (the live vehicle the captain normally drives).
+  Future<Map<String, dynamic>> car() async =>
+      ((await fleet())['vehicles'] as List).cast<Map<String, dynamic>>().firstWhere((v) => v['type'] == 'car' && v['status'] == 'active');
+
+  /// Puts the captain on [vehicleId], or takes them off any vehicle with null.
+  Future<void> assignCaptain(String? vehicleId) async => api.call('POST', '/vendor/drivers/${(await captain())['id']}/assign', {'vehicleId': vehicleId});
+}
+
+/// The world's captain on the admin Captains page (GET /admin/captains).
+Future<Map<String, dynamic>> adminCaptain(ApiActor staff) async {
+  final caps = ((await staff.call('GET', '/admin/captains') as Map<String, dynamic>)['captains'] as List).cast<Map<String, dynamic>>();
+  return caps.firstWhere((c) => '${c['phone']}'.replaceAll(' ', '').endsWith(People.captainPhone),
+      orElse: () => throw TestFailure('admin Captains does not list ${People.captainPhone}'));
+}
+
+/// A rider books a live cab from Chennai Central (p1) to T. Nagar (p3), as the customer app does; returns the ride.
+Future<Map<String, dynamic>> bookLiveRide(ApiActor rider) async {
+  final ride = await rider.call('POST', '/rides', {'optionId': 'mini', 'pickupId': 'p1', 'dropId': 'p3', 'payment': 'upi'}) as Map<String, dynamic>;
+  if (ride['live']?['phase'] != 'searching') throw TestFailure('The ride is not live (featureLiveDrivers off?): $ride');
+  return ride;
+}
+
+/// Pulls a list down to refresh it, as a person does.
+Future<void> pullToRefresh(WidgetTester tester) async {
+  await tester.fling(find.byType(Scrollable).first, const Offset(0, 400), 1200, warnIfMissed: false);
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 200));
+  }
+}
+
 /// Pumps until [finder] shows, for up to [timeout] (heartbeats come every few seconds, so waits are real time).
 Future<void> pumpUntil(WidgetTester tester, Finder finder, {Duration timeout = const Duration(seconds: 45), String? what}) async {
   final end = DateTime.now().add(timeout);
