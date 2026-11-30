@@ -4,6 +4,7 @@ import { expect, type Page } from "@playwright/test";
 
 export const API = process.env.E2E_API ?? "http://127.0.0.1:8787/v1";
 export const WEB = process.env.E2E_WEB ?? "http://localhost:3200";
+export const ADMIN = process.env.E2E_ADMIN ?? "http://localhost:3300";
 
 export const People = {
   otp: "1234",
@@ -74,4 +75,36 @@ export async function signIn(page: Page, phone: string, name = "E2E Person") {
     } else break;
   }
   await expect(page.getByRole("dialog", { name: /Login or sign up|Verify OTP|Complete your profile/ })).toHaveCount(0);
+}
+
+/** A counter login for one operator and one city, made by the world's owner as an owner sets up a real counter
+ *  (POST /admin/team, role `counter`). A new account each run: the password is shown only once. */
+export async function counterLogin(owner: Actor, operatorId: string, city: string) {
+  const email = `e2e-counter-${city.toLowerCase()}-${Date.now()}@quikfly.test`;
+  const made = await owner.call("POST", "/admin/team", { email, name: `E2E Counter ${city}`, role: "counter", counter: { operatorId, city: city.toLowerCase() } });
+  return { email, password: made.password as string };
+}
+
+/** Signs in to the admin panel with a work email and password. */
+export async function adminSignIn(page: Page, who: { email: string; password: string }) {
+  await page.goto(`${ADMIN}/login`);
+  await page.getByRole("textbox", { name: "Work email" }).fill(who.email);
+  await page.getByRole("textbox", { name: "Password" }).fill(who.password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).not.toHaveURL(/\/login/);
+}
+
+/** The world's rider books a bus parcel Chennai → Coimbatore on the first departure, as the apps do. */
+export async function bookBusParcel(sender: Actor, contents: string) {
+  const options = await Actor.request("GET", "/parcels/options?from=Chennai&to=Coimbatore");
+  const bus = options.departures[0];
+  const quote = await Actor.request("POST", "/quotes", {
+    service: "parcel", mode: "intercity", from: "Chennai", to: "Coimbatore", busId: bus.busId, departAt: bus.departAt,
+    pickup: "counter", delivery: "counter", category: "documents", weightBand: "2", size: "backpack", declaredValue: 500,
+  });
+  const booking = await sender.call("POST", "/bookings", {
+    service: "parcel", title: "x", subtitle: "x", payment: "upi", lines: [], quoteId: quote.id,
+    receiver: { name: "E2E Collector", phone: "9111100008" }, contents, declaration: options.declaration.version,
+  });
+  return { booking, parcel: await sender.call("GET", `/bookings/${booking.id}/parcel`) };
 }
