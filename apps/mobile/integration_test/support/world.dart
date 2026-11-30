@@ -4,6 +4,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -200,6 +201,20 @@ Future<void> tapOn(WidgetTester tester, Finder finder) async {
   await tester.pump(const Duration(milliseconds: 600));
   await tester.ensureVisible(finder.first);
   await tester.pump(const Duration(milliseconds: 200));
+  // Wait until a tap would land on it (a card still opening, a bar covering the bottom), nudging the list if needed.
+  final target = finder.first.hitTestable();
+  for (var i = 0; i < 12 && target.evaluate().isEmpty; i++) {
+    if (i % 4 == 3 && find.byType(Scrollable).evaluate().isNotEmpty) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -120), warnIfMissed: false);
+    }
+    await tester.pump(const Duration(milliseconds: 250));
+  }
+  if (target.evaluate().isEmpty) {
+    final box = tester.renderObject<RenderBox>(finder.first);
+    final hit = HitTestResult();
+    tester.binding.hitTestInView(hit, box.localToGlobal(box.size.center(Offset.zero)), tester.view.viewId);
+    debugPrint('tapOn: ${finder.describeMatch(Plurality.one)} is covered by ${hit.path.take(8).map((e) => e.target is RenderObject ? '${(e.target as RenderObject).debugCreator}'.split('←').first : e.target.runtimeType).toList()}');
+  }
   await tester.tap(finder.first);
   await tester.pump(const Duration(milliseconds: 300));
 }
