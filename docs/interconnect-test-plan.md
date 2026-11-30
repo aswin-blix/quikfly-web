@@ -39,7 +39,7 @@ Production is never touched: the world, the switches and every test run only aga
 | S2 | Live ride, the rider's view: searching → captain coming → on trip → done, receipt | **QuikFly** (customer app) | captain accepts, arrives, starts with the PIN, completes | ✅ 2026-11-30 (`ride_live_rider_test.dart`, about 50 s) |
 | S3 | Partner onboarding: a new owner signs up, fills all six sections (photos through a stand-in for the camera and gallery), submits; staff approve five and send the insurance back with a note; the partner sees the note (and gets the inbox message), fixes it, sends again; staff approve; fee, agreement, sticker request; staff mark the sticker; the app opens the live dashboard with the vehicle | **Partner** app; admin through its API | staff decisions | ✅ 2026-11-30 (`partner_onboarding_test.dart`, about 1 min 50 s; a new number each run) |
 | S4 | Captain readiness: the partner takes the captain off the vehicle → Captain says why and won't go online (admin shows the same reason); put back → online; admin and Partner see them online. Partner assigns the driver on screen; its Drivers tab follows Online → On a ride → Online → offline, and Trips lists the ride | **Captain** (S4a), **Partner** (S4b); admin through its API (its page with Playwright in step 5) | the partner / the captain and a rider | ✅ 2026-11-30 (`captain_readiness_test.dart` 33 s, `partner_captain_status_test.dart` 43 s) |
-| S5 | Quick parcel: book on the website, captain picks up and delivers with the code, tracking updates | **website** | captain | ⬜ |
+| S5 | Quick parcel: booked on the website (signed in on its own dialog), paid by UPI (demo); My Trips shows the simulated captain and the pickup code; "The captain has it (demo)" brings the receiver's code; delivered with it. Staff's parcel queue follows (never the code), the app's API sees the same parcel, and the public tracking page shows the LR and timeline without the receiver's number, the contents or the code | **website**, 390 px and desktop | staff, the app's API | ✅ 2026-11-30 (`e2e/web/quick-parcel.spec.ts`, about 10 s per width) |
 | S6 | Bus parcel: book in the app, counter staff move it in admin, the app's tracking and notifications follow | **QuikFly**, **admin** (counter login) | the other side | ⬜ |
 | S7 | Support and SOS: ticket and SOS from the app, staff reply and close in admin, the reply reaches the right inbox only (not Partner/Captain) | **QuikFly**, **admin** | the other side | ⬜ |
 | S8 | Admin controls reach clients: a service switched off, a price changed, an offer added → website and app show it after the cache | **admin**, then **website** and **QuikFly** | — | ⬜ |
@@ -54,7 +54,7 @@ Order: S1, S2 (the switch the owner turns on next is `featureLiveDrivers`), S4, 
 2. ✅ `world.mjs`, `integration_test` (dev dependency), helpers in `integration_test/support/world.dart`, and the runner `apps/mobile/tool/e2e.sh`. Captain uses a demo location (no GPS on the Simulator).
 3. ✅ S1 (and finding 1 fixed) and S2: the customer app's screens during a live ride, with the captain played through `/driver` (`CaptainActor` in `integration_test/support/world.dart`: notice, online at a demo location, pings like the app so dispatch counts it reachable).
 4. ✅ S4 (finding 2 fixed) and S3. The camera and gallery are a stand-in in tests (`integration_test/support/photos.dart`: the iOS photo picker is outside Flutter), so the photo itself is the only part not picked by hand.
-5. ⬜ S5–S9 (website and admin with Playwright), plus the admin pages S3 and S4 checked only through the API (partner review, Captains). **Next.**
+5. 🔄 S5 ✅ (Playwright set up: `e2e/`, `npm run e2e:web`); **S6 next**, then S7–S9, plus the admin pages S3 and S4 checked only through the API (partner review, Captains).
 6. ⬜ One command to run everything (`npm run e2e`), the results here, and every break found fixed in its own PR.
 
 ## How to run
@@ -67,6 +67,13 @@ apps/mobile/tool/e2e.sh                           # every test; SIM=<full udid> 
 ```
 
 The test's file name says which app it drives (`captain_…`, `partner_…`, anything else = the customer app). The world uses production's offer timing (15 s to answer, 20 s to reach the phone) and saves the settings it changes; `tool/e2e.sh` puts them back after the run (`world.mjs --reset`).
+
+```bash
+npm run e2e:web                                   # the website (and later admin) tests at 390 px and desktop; starts the website on :3200
+npx playwright test -c e2e quick-parcel --project=phone   # one file at one width
+```
+
+Quick parcels have **no real captain yet**: the API gives each one a simulated captain (`services/parcels/courier.ts`, "Partner drivers don't carry parcels yet"), and the sender confirms the pickup and the delivery on their own screen. S5 tests that demo as the website shows it; parcels through QuikFly Captain would be new work.
 
 **The phone:** the owner's Android phone holds the released apps, signed in to production. A test build has the same package names with a different signing key, so installing one would remove them. A real-device pass needs separate test package names first (for example `com.quikfly.app.e2e`), so test builds sit beside the released ones. That's planned for after S1–S9 on the Simulator.
 
