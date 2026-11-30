@@ -14,3 +14,8 @@ dist
 
 # macOS Finder files
 .DS_Store
+
+# Interconnect browser tests (e2e/): reports and the Playwright MCP scratch folder
+e2e/test-results
+e2e/playwright-report
+.playwright-mcp

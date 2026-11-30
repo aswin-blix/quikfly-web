@@ -1,0 +1,77 @@
+// The browser tests' other side: the world's fixed people, and the API calls their apps or admin make
+// (the same people as apps/api/scripts/e2e/world.mjs and apps/mobile/integration_test/support/world.dart).
+import { expect, type Page } from "@playwright/test";
+
+export const API = process.env.E2E_API ?? "http://127.0.0.1:8787/v1";
+export const WEB = process.env.E2E_WEB ?? "http://localhost:3200";
+
+export const People = {
+  otp: "1234",
+  rider: "9111100002",
+  partner: "9111100001",
+  captain: "9111100003",
+  staff: { email: "e2e-owner@quikfly.test", password: "E2eOwner-12345" },
+};
+
+/** Interconnect tests run against a local API only. */
+export function assertLocal() {
+  if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+\/v1$/.test(API)) throw new Error(`Interconnect tests run against a local API only, not ${API}`);
+}
+
+const ACCEPT = "application/json; services=parcel; rides=live";
+
+/** Someone the screen under test talks to, played through the API. */
+export class Actor {
+  constructor(readonly token: string) {}
+
+  static async person(phone: string) {
+    assertLocal();
+    const r = await Actor.request("POST", "/auth/verify", { phone, otp: People.otp });
+    return new Actor(r.token);
+  }
+
+  static async staff() {
+    assertLocal();
+    const r = await Actor.request("POST", "/admin/auth/login", People.staff);
+    return new Actor(r.token);
+  }
+
+  call(method: string, path: string, body?: unknown) {
+    return Actor.request(method, path, body, this.token);
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  static async request(method: string, path: string, body?: unknown, token?: string): Promise<any> {
+    const res = await fetch(API + path, {
+      method,
+      headers: { Accept: ACCEPT, ...(body ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const text = await res.text();
+    if (!res.ok) throw new Error(`${method} ${path} → ${res.status} ${text}`);
+    return text ? JSON.parse(text) : null;
+  }
+}
+
+/** Signs in on the website's own dialog: Login → number → OTP (the privacy notice and the name step if asked). */
+export async function signIn(page: Page, phone: string, name = "E2E Person") {
+  await page.getByRole("button", { name: "Login", exact: true }).first().click();
+  const dialog = page.getByRole("dialog", { name: "Login or sign up" });
+  await dialog.getByRole("textbox", { name: "Mobile number" }).fill(phone);
+  await dialog.getByRole("button", { name: "Send OTP" }).click();
+  await page.getByRole("textbox", { name: "OTP" }).fill(People.otp);
+  const verify = page.getByRole("button", { name: "Verify & continue" });
+  if (await verify.isEnabled().catch(() => false)) await verify.click().catch(() => {});
+  // Whatever comes next: a name for a new number, the privacy notice, or nothing.
+  for (let i = 0; i < 3; i++) {
+    const nameBox = page.getByRole("textbox", { name: "Full name" });
+    const agree = page.getByRole("button", { name: "I agree, continue" });
+    await expect(nameBox.or(agree).or(page.getByRole("dialog")).first()).toBeVisible({ timeout: 4_000 }).catch(() => {});
+    if (await agree.isVisible().catch(() => false)) await agree.click();
+    else if (await nameBox.isVisible().catch(() => false)) {
+      await nameBox.fill(name);
+      await page.getByRole("button", { name: "Create my account" }).click();
+    } else break;
+  }
+  await expect(page.getByRole("dialog", { name: /Login or sign up|Verify OTP|Complete your profile/ })).toHaveCount(0);
+}
