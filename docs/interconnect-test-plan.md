@@ -36,7 +36,7 @@ Production is never touched: the world, the switches and every test run only aga
 | # | Flow | Screens under test | Played by script | Status |
 |---|---|---|---|---|
 | S1 | Live ride: offer → accept → arrived → PIN → complete | **Captain** | rider books and pays | ✅ 2026-11-30 (`captain_live_ride_test.dart`, about 1 min) |
-| S2 | Live ride, the rider's view: searching → captain coming → on trip → done, receipt | **QuikFly** (customer app) | captain accepts, moves, completes | ⬜ |
+| S2 | Live ride, the rider's view: searching → captain coming → on trip → done, receipt | **QuikFly** (customer app) | captain accepts, arrives, starts with the PIN, completes | ✅ 2026-11-30 (`ride_live_rider_test.dart`, about 50 s) |
 | S3 | Partner onboarding: register, documents, staff send a section back, fix, approval, joining fee, agreement, live | **Partner** app, then **admin** | staff decisions / partner steps | ⬜ |
 | S4 | Captain readiness: staff assign the driver, Captain signs in, notice, goes online; admin Captains page shows them online; Partner fleet shows "on a ride" | **Captain**, **admin**, **Partner** | the ride | ⬜ |
 | S5 | Quick parcel: book on the website, captain picks up and delivers with the code, tracking updates | **website** | captain | ⬜ |
@@ -52,8 +52,8 @@ Order: S1, S2 (the switch the owner turns on next is `featureLiveDrivers`), S4, 
 
 1. ✅ Baseline (table above).
 2. ✅ `world.mjs`, `integration_test` (dev dependency), helpers in `integration_test/support/world.dart`, and the runner `apps/mobile/tool/e2e.sh`. Captain uses a demo location (no GPS on the Simulator).
-3. 🔄 S1 ✅ (and finding 1 fixed); **S2 next**: the customer app's screens during a live ride, with the captain played through the API.
-4. ⬜ S4 and S3.
+3. ✅ S1 (and finding 1 fixed) and S2: the customer app's screens during a live ride, with the captain played through `/driver` (`CaptainActor` in `integration_test/support/world.dart`: notice, online at a demo location, pings like the app so dispatch counts it reachable).
+4. ⬜ S4 and S3 (**next**).
 5. ⬜ S5–S9 (website and admin with Playwright).
 6. ⬜ One command to run everything (`npm run e2e`), the results here, and every break found fixed in its own PR.
 
@@ -62,7 +62,8 @@ Order: S1, S2 (the switch the owner turns on next is `featureLiveDrivers`), S4, 
 ```bash
 npm run dev:api                                   # local API :8787 (or: cd apps/api && npx wrangler dev --port 8787 --test-scheduled)
 apps/mobile/tool/e2e.sh captain_live_ride         # builds or reuses the world, boots a Simulator, runs one test
-apps/mobile/tool/e2e.sh                           # every test; SIM=<udid> picks the Simulator
+apps/mobile/tool/e2e.sh                           # every test; SIM=<full udid> picks the Simulator (use the iPhone 18 Pro:
+                                                  # the default is the first iPhone listed, which may be a new model)
 ```
 
 The test's file name says which app it drives (`captain_…`, `partner_…`, anything else = the customer app). The world uses production's offer timing (15 s to answer, 20 s to reach the phone) and saves the settings it changes; `tool/e2e.sh` puts them back after the run (`world.mjs --reset`).

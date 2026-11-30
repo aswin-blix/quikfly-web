@@ -65,6 +65,54 @@ class ApiActor {
   }
 }
 
+/// QuikFly Captain played through `/driver` (the calls the Captain app makes), for tests of the rider's screens.
+/// It pings like the app does, so dispatch counts it as reachable; [tester] keeps the screen under test moving meanwhile.
+class CaptainActor {
+  CaptainActor._(this.api);
+  final ApiActor api;
+
+  static Future<CaptainActor> signIn() async => CaptainActor._(await ApiActor.person(People.captainPhone));
+
+  /// Agrees to the captains' notice if needed, then goes online at a demo location on the city map.
+  Future<Map<String, dynamic>> goOnline({required num x, required num y}) async {
+    final me = (await api.call('GET', '/driver') as Map<String, dynamic>)['captain'] as Map<String, dynamic>?;
+    if (me == null) throw TestFailure('${People.captainPhone} is not a captain: run world.mjs');
+    if (me['notice']?['agreedAt'] == null) {
+      final notice = await ApiActor.request('GET', '/privacy/captain') as Map<String, dynamic>;
+      await api.call('POST', '/driver/notice', {'version': notice['version']});
+    }
+    // A run that failed half way may have left a ride: give it back so this one starts clean.
+    final state = await ping();
+    final left = state['ride'] as Map<String, dynamic>?;
+    if (left != null) {
+      final end = left['phase'] == 'ontrip' ? 'complete' : 'cancel';
+      await api.call('POST', '/driver/rides/${left['rideId']}/$end', {'reason': 'rider_asked'}).catchError((_) => null);
+    }
+    return await api.call('POST', '/driver/duty', {'online': true, 'position': {'x': x, 'y': y}}) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> ping() async => await api.call('POST', '/driver/ping', {}) as Map<String, dynamic>;
+
+  /// Pings every [every] (pumping [tester] in between) until [test] holds for the state; returns that state.
+  Future<Map<String, dynamic>> waitFor(WidgetTester tester, bool Function(Map<String, dynamic> state) test,
+      {required String what, Duration timeout = const Duration(seconds: 45), Duration every = const Duration(seconds: 2)}) async {
+    final end = DateTime.now().add(timeout);
+    while (DateTime.now().isBefore(end)) {
+      final s = await ping();
+      if (test(s)) return s;
+      final next = DateTime.now().add(every);
+      while (DateTime.now().isBefore(next)) {
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+    }
+    throw TestFailure('Timed out waiting for the captain: $what. On screen: ${screenTexts()}');
+  }
+
+  Future<Map<String, dynamic>> post(String path, [Object? body]) async => await api.call('POST', '/driver$path', body ?? {}) as Map<String, dynamic>;
+
+  Future<void> goOffline() async => api.call('POST', '/driver/duty', {'online': false}).catchError((_) => null);
+}
+
 /// Pumps until [finder] shows, for up to [timeout] (heartbeats come every few seconds, so waits are real time).
 Future<void> pumpUntil(WidgetTester tester, Finder finder, {Duration timeout = const Duration(seconds: 45), String? what}) async {
   final end = DateTime.now().add(timeout);
