@@ -53,6 +53,7 @@ export const SETTING_GROUPS: SettingGroup[] = [
       { key: "featureReferral", type: "toggle", label: "Refer and earn", help: "Off: the referral section is hidden and codes can't be used." },
       { key: "featureRidePass", type: "toggle", label: "QuikFly Pass on sale", help: "Off: the pass can't be bought. Passes already bought keep waiving surge until they end." },
       { key: "featureLanguages", type: "toggle", label: "Tamil and Hindi", help: "Shows the language menu (English, தமிழ், हिन्दी) on the website and in the apps. Leave off until every screen is translated and a native speaker has reviewed it; until then untranslated text shows in English." },
+      { key: "featureGoogleMaps", type: "toggle", label: "Google Maps", help: "On: riders search real places, fares use road distance and the website and apps show a Google map (clients built with a maps key; the API needs its server key). Off: catalog places, straight-line fares and the demo map. Google bills past its free monthly calls: watch the budget alert." },
       { key: "featureWomenOnlyRides", type: "toggle", label: "Women-only rides", help: "Bike Pink and other ride types marked for women riders, with women captains. Off: they're hidden and can't be booked." },
     ],
   },

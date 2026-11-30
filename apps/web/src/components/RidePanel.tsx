@@ -12,7 +12,7 @@ import type { Booking, BookingTerms, FareQuote, LiveRide, PaymentMethod, Place, 
 import { trackUrl } from "@/lib/account";
 import { Link } from "@/lib/nav";
 import { cx, inr, prettyDateTime, toLocalInput } from "@/lib/format";
-import { PLACE_ICON } from "./account/PlacesSection";
+import { PLACE_ICON } from "./PlaceIcons";
 import { PlacePicker } from "./PlacePicker";
 import { useApp } from "./AppProvider";
 import { CityMap, driverStartFor, vehiclePosition, type Pt } from "./CityMap";

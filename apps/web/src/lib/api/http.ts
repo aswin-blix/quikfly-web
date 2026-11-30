@@ -110,7 +110,11 @@ export const httpApi: QuikflyApi = {
     add: (c) => req("POST", "/me/contacts", c),
     remove: (id) => req("DELETE", `/me/contacts/${id}`),
   },
-  places: { search: (q) => req("GET", `/places${qs({ q })}`) },
+  places: {
+    search: (q, opts) => req("GET", `/places${qs({ q, ...(opts?.google ? { google: "1" } : {}), ...(opts?.session ? { session: opts.session } : {}) })}`),
+    resolve: (googleId, session) => req("POST", "/places/resolve", { googleId, ...(session ? { session } : {}) }),
+    route: (ids) => req("GET", `/places/route${qs({ ids: ids.join(",") })}`),
+  },
   rides: {
     quote: (service, pickupId, dropId, scheduledFor, stopIds) =>
       req("POST", "/rides/quote", { service, pickupId, dropId, ...(scheduledFor ? { scheduledFor } : {}), ...(stopIds?.length ? { stopIds } : {}) }),

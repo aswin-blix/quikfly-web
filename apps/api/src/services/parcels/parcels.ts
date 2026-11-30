@@ -9,7 +9,7 @@ import {
 import { badRequest, conflict, notFound } from "../../lib/errors";
 import { randomToken } from "../../lib/random";
 import { visible } from "../catalog";
-import { placeById } from "../places";
+import { placeById, roadFor } from "../places";
 import { getSettings } from "../settings";
 import { newCourierRide, parcelRide } from "./courier";
 import { loadParcels, type LoadedParcel } from "./legs";
@@ -60,7 +60,8 @@ export async function priceParcel(
     ]);
     const bike = options.find((o) => o.service === "bike" && o.id !== "auto" && !isWomenOnly(o));
     if (!bike) throw conflict("Quick parcel isn't available right now.");
-    const fare = rideQuotes([bike], pickup, drop, settings, rideTimeAt(Date.now()), [], false, rules)[0];
+    const road = await roadFor(db, settings, [pickup, drop]);
+    const fare = rideQuotes([bike], pickup, drop, settings, rideTimeAt(Date.now()), [], false, rules, road)[0];
     // No start time: a Quick parcel follows the ride cancellation rules.
     return {
       lines: priceParcelCity(fare, req.weightBand, settings), startsAt: null,

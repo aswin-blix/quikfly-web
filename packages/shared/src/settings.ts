@@ -210,6 +210,11 @@ export interface Settings {
    * live ride is offered to real captains; off, every ride is simulated as before.
    */
   featureLiveDrivers: boolean;
+  /**
+   * Google Maps (docs/maps-plan.md): place search, road distance for fares and real maps, for clients that have their
+   * key. Off: catalog places, straight-line distance and the demo map, as before.
+   */
+  featureGoogleMaps: boolean;
   /** Which ride types go to real captains while live captains is on; a type that is off stays simulated. */
   liveRideBike: boolean;
   liveRideAuto: boolean;
@@ -359,6 +364,7 @@ export const DEFAULT_SETTINGS: Settings = {
   vendorDailyFee: 50,
   vendorMinPayout: 500,
   featureLiveDrivers: false,
+  featureGoogleMaps: false,
   liveRideBike: true,
   liveRideAuto: true,
   liveRideCab: true,
@@ -507,6 +513,7 @@ export const SETTING_RULES: Record<keyof Settings, Rule> = {
   vendorDailyFee: money(500),
   vendorMinPayout: money(10000),
   featureLiveDrivers: { type: "boolean" },
+  featureGoogleMaps: { type: "boolean" },
   liveRideBike: { type: "boolean" },
   liveRideAuto: { type: "boolean" },
   liveRideCab: { type: "boolean" },

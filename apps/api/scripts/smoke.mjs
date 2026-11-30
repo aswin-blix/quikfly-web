@@ -62,6 +62,18 @@ await expect("PATCH /me sets the name and completes sign-up", call("PATCH", "/me
 // Catalog
 const places = await expect("GET /places", call("GET", "/places"), 200, (j) => j.length > 5);
 await expect("GET /places?q=airport", call("GET", "/places?q=airport"), 200, (j) => j.length === 1);
+// Google Maps (docs/maps-plan.md): catalog places carry lat/lng; without the switch and key, search stays on the catalog.
+await expect("places carry a real position", call("GET", "/places?q=airport"), 200, (j) => typeof j[0].lat === "number" && typeof j[0].lng === "number");
+const mapsCfg = (await call("GET", "/config")).json;
+if (mapsCfg?.settings?.featureGoogleMaps !== true) {
+  await expect("maps off: google=1 still lists catalog places only", call("GET", "/places?q=airport&google=1&session=abc-123"), 200, (j) => j.length === 1 && !j[0].resolve);
+  await expect("maps off: resolve is refused", call("POST", "/places/resolve", { googleId: "ChIJabc" }), 409);
+  await expect("maps off: route is null", call("GET", "/places/route?ids=p1,p2"), 200, (j) => j === null);
+}
+await expect("resolve refuses a bad Google id", call("POST", "/places/resolve", { googleId: "../x" }), 400);
+await expect("search refuses a bad session", call("GET", "/places?q=air&google=1&session=a%20b"), 400);
+await expect("route needs 2 to 4 places", call("GET", "/places/route?ids=p1"), 400);
+await expect("an unknown Google place id is refused in a quote", call("POST", "/rides/quote", { service: "car", pickupId: "gp_NOPE", dropId: "p2" }), 400);
 const tours = await expect("GET /tours", call("GET", "/tours"), 200, (j) => j.length > 0 && j[0].itinerary.length > 0);
 await expect("GET /tours/:slug", call("GET", `/tours/${tours[0].slug}`), 200, (j) => j.id === tours[0].id);
 // Packages booked by start date; group tours with departures are checked further down.

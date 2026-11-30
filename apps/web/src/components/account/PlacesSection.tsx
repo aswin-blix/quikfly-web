@@ -1,13 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Briefcase, Home, MapPin, Trash2 } from "lucide-react";
-import { SAVED_PLACE_KINDS, type SavedPlace, type SavedPlaceKind } from "@quikfly/shared";
+import { MapPin, Trash2 } from "lucide-react";
+import { SAVED_PLACE_KINDS, type Place, type SavedPlace, type SavedPlaceKind } from "@quikfly/shared";
 import { api } from "@/lib/api";
 import { GoldButton } from "../ui";
 import { ErrorText, Field, ItemRow, Section, useAction } from "./kit";
-import { useConfig } from "@/components/ConfigProvider";
+import { useConfig, useSettings } from "@/components/ConfigProvider";
+import { PlacePicker } from "../PlacePicker";
+import { PLACE_ICON } from "../PlaceIcons";
+import { googleSearchOn } from "@/lib/maps";
 
-export const PLACE_ICON: Record<SavedPlaceKind, typeof Home> = { home: Home, work: Briefcase, other: MapPin };
+export { PLACE_ICON };
 const KIND_LABEL: Record<SavedPlaceKind, string> = { home: "Home", work: "Work", other: "Other" };
 
 export function PlacesSection() {
@@ -15,7 +18,10 @@ export function PlacesSection() {
   const [places, setPlaces] = useState<SavedPlace[] | null>(null);
   const [kind, setKind] = useState<SavedPlaceKind>("home");
   const [picked, setPlaceId] = useState("");
-  const placeId = picked || PLACES[0]?.id || "";
+  // With Google Maps on, any place can be saved through search; otherwise a catalog place from the list.
+  const google = googleSearchOn(useSettings());
+  const [searched, setSearched] = useState<Place | null>(null);
+  const placeId = google ? searched?.id ?? "" : picked || PLACES[0]?.id || "";
   const [label, setLabel] = useState("");
   const { run, busy, error } = useAction();
 
@@ -50,16 +56,22 @@ export function PlacesSection() {
             {SAVED_PLACE_KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
           </select>
         </Field>
-        <Field label="Place" htmlFor="sp-place" hint="Demo: places on the Chennai map. The live app will use map search.">
-          <select id="sp-place" className="field" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
-            {PLACES.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.area}</option>)}
-          </select>
-        </Field>
+        {google ? (
+          <Field label="Place" htmlFor="sp-place" hint="Search a street, building or landmark in Chennai.">
+            <PlacePicker id="sp-place" label="Place" icon={<MapPin size={16} className="text-gold" />} placeholder="Search a place" value={searched} onChange={setSearched} />
+          </Field>
+        ) : (
+          <Field label="Place" htmlFor="sp-place" hint="Demo: places on the Chennai map.">
+            <select id="sp-place" className="field" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
+              {PLACES.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.area}</option>)}
+            </select>
+          </Field>
+        )}
         {kind === "other" && (
           <div className="sm:col-span-2"><Field label="Name it" htmlFor="sp-label"><input id="sp-label" className="field" maxLength={30} placeholder="e.g. Gym, Mom's place" value={label} onChange={(e) => setLabel(e.target.value)} /></Field></div>
         )}
         <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
-          <GoldButton loading={busy} disabled={kind === "other" && !label.trim()}>{replacing ? `Replace ${KIND_LABEL[kind]}` : "Save place"}</GoldButton>
+          <GoldButton loading={busy} disabled={!placeId || (kind === "other" && !label.trim())}>{replacing ? `Replace ${KIND_LABEL[kind]}` : "Save place"}</GoldButton>
           <ErrorText>{error}</ErrorText>
         </div>
       </form>
