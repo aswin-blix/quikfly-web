@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -20,6 +21,16 @@ if (file("src/customer/google-services.json").exists() && file("src/partner/goog
         }
     }
 }
+
+// Google Maps (docs/maps-plan.md): the key comes from `--dart-define=GOOGLE_MAPS_KEY=…`, the same value the Dart side
+// reads (lib/core/env.dart). Flutter passes dart-defines to Gradle base64-encoded in the `dart-defines` property.
+// No key = an empty value: the apps then show the demo map and never create a Google map.
+val googleMapsKey: String = (project.findProperty("dart-defines") as String?)
+    ?.split(",")
+    ?.map { String(Base64.getDecoder().decode(it)) }
+    ?.firstOrNull { it.startsWith("GOOGLE_MAPS_KEY=") }
+    ?.substringAfter("=")
+    ?: ""
 
 android {
     namespace = "com.quikfly.app"
@@ -44,6 +55,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["googleMapsKey"] = googleMapsKey
     }
 
     // Three apps from one project: the customer app (default, lib/main.dart), QuikFly Partner

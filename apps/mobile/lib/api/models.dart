@@ -2,6 +2,8 @@
 // (and settings.ts): when a type changes there, change it here in the same PR.
 // Only fields the app reads are parsed; unknown fields are ignored.
 
+import 'captain_models.dart' show CityGeo;
+
 typedef Json = Map<String, dynamic>;
 
 List<T> _list<T>(Object? v, T Function(Json) f) => ((v as List?) ?? const []).map((e) => f(e as Json)).toList();
@@ -192,12 +194,35 @@ class AuthResult {
 }
 
 class Place {
-  const Place({required this.id, required this.name, required this.area, required this.x, required this.y});
+  const Place({required this.id, required this.name, required this.area, required this.x, required this.y, this.lat, this.lng, this.resolve = false});
   final String id, name, area;
-  /// Position on the demo map (0–100).
+  /// Position on the city map (0–100): the service area fares and dispatch use.
   final double x, y;
-  factory Place.fromJson(Json j) =>
-      Place(id: j['id'] as String, name: '${j['name']}', area: '${j['area'] ?? ''}', x: _num(j['x']), y: _num(j['y']));
+  /// Real position (Google Maps, docs/maps-plan.md); null from an older API. Use [latLng], which falls back to x/y.
+  final double? lat, lng;
+  /// A Google search suggestion (id `gq:…`): resolve it with Api.resolvePlace before using it.
+  final bool resolve;
+  /// The real position: its own lat/lng, or worked out from the map point (placeLatLng in packages/shared/src/geo.ts).
+  ({double lat, double lng}) get latLng => lat != null && lng != null ? (lat: lat!, lng: lng!) : CityGeo.toLatLng(x, y);
+  factory Place.fromJson(Json j) => Place(
+      id: j['id'] as String, name: '${j['name']}', area: '${j['area'] ?? ''}', x: _num(j['x']), y: _num(j['y']),
+      lat: (j['lat'] as num?)?.toDouble(), lng: (j['lng'] as num?)?.toDouble(), resolve: j['resolve'] == true);
+}
+
+/// Google Maps limits and ids (MAPS in packages/shared/src/geo.ts).
+abstract final class MapsRules {
+  static const minSearchChars = 3;
+  static const suggestionPrefix = 'gq:';
+}
+
+/// A road between places (GET /places/route), to draw on the map.
+class RoadRoute {
+  const RoadRoute(this.km, this.min, this.path);
+  final double km;
+  final int min;
+  final List<({double lat, double lng})> path;
+  factory RoadRoute.fromJson(Json j) => RoadRoute(_num(j['km']), (j['min'] as num?)?.round() ?? 0,
+      [for (final p in (j['path'] as List? ?? const [])) (lat: _num((p as Json)['lat']), lng: _num(p['lng']))]);
 }
 
 class SavedPlace {
@@ -743,6 +768,9 @@ class Settings {
   bool get featureReferral => _b('featureReferral');
   bool get featureRidePass => _b('featureRidePass');
   bool get featureWomenOnlyRides => _b('featureWomenOnlyRides');
+
+  /// Google Maps (docs/maps-plan.md): place search, road fares and the Google map; off when an older API doesn't send it.
+  bool get featureGoogleMaps => (_raw['featureGoogleMaps'] as bool?) ?? false;
 
   /// The language menu; off (hidden) when an older API doesn't send it.
   bool get featureLanguages => (_raw['featureLanguages'] as bool?) ?? false;

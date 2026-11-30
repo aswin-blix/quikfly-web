@@ -255,7 +255,15 @@ class QuikFlyApi {
   Future<void> removePushDevice(String token) => _delete('/me/push-devices/${Uri.encodeComponent(token)}', _ignore);
 
   // ── Rides ──
-  Future<List<Place>> places(String q) => _get('/places', _listOf(Place.fromJson), {'q': q});
+  /// Place search. [google] adds Google suggestions (`resolve`) while Google Maps is on; [session] is the search's UUID.
+  Future<List<Place>> places(String q, {bool google = false, String? session}) =>
+      _get('/places', _listOf(Place.fromJson), {'q': q, if (google) 'google': '1', 'session': ?session});
+  /// A picked Google suggestion (its id without "gq:") as a place every flow accepts.
+  Future<Place> resolvePlace(String googleId, {String? session}) =>
+      _post('/places/resolve', (d) => Place.fromJson(d as Json), {'googleId': googleId, 'session': ?session});
+  /// The road through these places, or null while Google Maps is off.
+  Future<RoadRoute?> placeRoute(List<String> ids) =>
+      _get('/places/route', (d) => d == null ? null : RoadRoute.fromJson(d as Json), {'ids': ids.join(',')});
   /// [scheduledFor] = local "YYYY-MM-DDTHH:mm" (India) for a ride booked ahead.
   /// [stopIds] = up to Rules.rideMaxStops places between pickup and drop, in order.
   Future<List<FareQuote>> rideQuotes(ServiceKey service, String pickupId, String dropId, {String? scheduledFor, List<String> stopIds = const []}) =>

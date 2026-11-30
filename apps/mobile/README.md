@@ -40,6 +40,9 @@ Build-time settings (`lib/core/env.dart`, passed with `--dart-define`):
 | `API_URL` | production API (`https://api.quikfly.in/v1` from 0.1.19; 0.1.18 and older use the workers.dev address) | Base URL ending in `/v1` |
 | `DEMO_OTP` | `1234` | Hint on the OTP screen ("Demo: no SMS is sent"); empty hides it |
 | `WEB_URL` | production website | Shared ride links and help links |
+| `GOOGLE_MAPS_KEY` | empty | Google Maps for Android key (docs/maps-plan.md). `build.gradle.kts` also writes it into the manifest. Empty = the demo map, even with `featureGoogleMaps` on. Place search and road fares work without it (they go through the API) |
+
+`google_maps_flutter` uses CocoaPods on iOS (Flutter added `ios/Podfile` with it): the next iPhone build runs `pod install`, and a Google map on iPhone also needs the key in `AppDelegate` (not done; iOS is paused).
 
 Debug builds allow plain `http` (local API); release builds use `https` only.
 
