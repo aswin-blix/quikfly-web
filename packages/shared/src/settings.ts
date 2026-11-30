@@ -229,8 +229,13 @@ export interface Settings {
   rideSimulateDrivers: boolean;
   /** Captains may pick a demo location on the map instead of GPS (for demos and testing away from the city). */
   driverDemoLocation: boolean;
-  /** Seconds a captain has to answer an offer. */
+  /** Seconds a captain has to answer an offer, counted from when their app shows it. */
   driverOfferSeconds: number;
+  /**
+   * Seconds an offer has to reach the captain's app (a push, or the next heartbeat). Not shown by then, it goes to the
+   * next captain as "not reached", with no mark against anyone. Optional while an older API is still serving.
+   */
+  driverOfferReachSeconds?: number;
   /** A ride is offered to at most this many captains, one at a time. */
   driverOfferMaxDrivers: number;
   /** A search gives up after this many seconds. */
@@ -374,6 +379,7 @@ export const DEFAULT_SETTINGS: Settings = {
   rideSimulateDrivers: true,
   driverDemoLocation: true,
   driverOfferSeconds: 15,
+  driverOfferReachSeconds: 20,
   driverOfferMaxDrivers: 5,
   driverSearchSeconds: 90,
   driverSearchRadiusKm: 5,
@@ -523,6 +529,7 @@ export const SETTING_RULES: Record<keyof Settings, Rule> = {
   rideSimulateDrivers: { type: "boolean" },
   driverDemoLocation: { type: "boolean" },
   driverOfferSeconds: { type: "number", min: 10, max: 60, integer: true },
+  driverOfferReachSeconds: { type: "number", min: 10, max: 60, integer: true },
   driverOfferMaxDrivers: { type: "number", min: 1, max: 10, integer: true },
   driverSearchSeconds: { type: "number", min: 30, max: 300, integer: true },
   driverSearchRadiusKm: { type: "number", min: 1, max: 30, integer: true },

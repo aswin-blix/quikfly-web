@@ -51,6 +51,11 @@ function endHold(id) {
   return spawnSync(`npx wrangler d1 execute quikfly-db --local --command "${sql}"`, { shell: true, stdio: "ignore", cwd: new URL("..", import.meta.url) }).status === 0;
 }
 
+/** Local D1 only: one statement for a test that can't wait real time (ids are checked, so nothing else can get in). */
+function localSql(sql, ...ids) {
+  if (!LOCAL || !ids.every((id) => /^[A-Z0-9]+$/i.test(id))) throw new Error("localSql is for local test rows only");
+  return spawnSync(`npx wrangler d1 execute quikfly-db --local --command "${sql}"`, { shell: true, stdio: "ignore", cwd: new URL("..", import.meta.url) }).status === 0;
+}
 /** Retries for up to 35 s: other Worker isolates may serve cached catalog/settings for 30 s. */
 async function eventually(name, make, test) {
   const until = Date.now() + 35_000;
@@ -1391,6 +1396,33 @@ if (pvUp.status === 409) {
     await call("POST", `/rides/${r7.id}/cancel`, null, RC, LIVE);
     await expect("live: and loses it when the rider cancels", call("POST", "/driver/ping", {}, PV), 200, (j) => j.offer === null);
     await expect("live: the rider sees it cancelled", liveRide(r7.id), 200, (j) => j.live.phase === "cancelled");
+    // 8. Offer delivery (local: rows are moved back in time). The time to answer starts when the captain's app shows
+    // the offer; an offer that never reaches the phone is "unreached"; a silent captain without push isn't asked.
+    if (LOCAL) {
+      const answerSeconds = (await call("GET", "/config")).json.settings.driverOfferSeconds;
+      const r8 = (await book()).json;
+      await new Promise((res) => setTimeout(res, 3000)); // the offer is on its way (a push, or the next heartbeat)
+      await expect("delivery: the captain gets the full time to answer, counted from when the app shows the offer", call("POST", "/driver/ping", {}, PV), 200,
+        (j) => j.offer?.rideId === r8.id && j.offer.secondsLeft >= answerSeconds - 1);
+      await expect("delivery: and the next heartbeat doesn't restart it", call("POST", "/driver/ping", {}, PV), 200, (j) => j.offer?.rideId === r8.id && j.offer.secondsLeft <= answerSeconds);
+      await call("POST", `/rides/${r8.id}/cancel`, null, RC, LIVE);
+
+      const r9 = (await book()).json;
+      check("delivery: an offer the phone never showed runs out (moved back in time)",
+        localSql(`UPDATE ride_offers SET expires_at = '${new Date(Date.now() - 1000).toISOString()}' WHERE ride_id = '${r9.id}' AND seen_at IS NULL`, r9.id));
+      await expect("delivery: it goes on without that captain (nobody else here, so the rider is told)", liveRide(r9.id), 200, (j) => j.live.phase === "unmatched");
+      await expect("delivery: it is recorded as not reached, not as ignored", call("GET", "/me/export", null, PV), 200,
+        (j) => j.data.captain_offers.some((o) => o.ride_id === r9.id && o.outcome === "unreached" && o.seen_at === null));
+
+      await call("POST", "/driver/ping", { position: { x: pick.x, y: pick.y } }, PV);
+      check("delivery: a captain silent for 40 s (still online for staff) with no push (moved back in time)",
+        localSql(`UPDATE driver_state SET seen_at = '${new Date(Date.now() - 40_000).toISOString()}' WHERE driver_id = '${d1}'`, d1));
+      const r10 = (await book()).json;
+      await expect("delivery: isn't offered the ride, since it would run out unseen", liveRide(r10.id), 200, (j) => j.live.phase === "searching" || j.live.phase === "unmatched");
+      await expect("delivery: and has no offer for it", call("GET", "/me/export", null, PV), 200, (j) => !j.data.captain_offers.some((o) => o.ride_id === r10.id));
+      await call("POST", `/rides/${r10.id}/cancel`, null, RC, LIVE);
+      await call("POST", "/driver/ping", { position: { x: pick.x, y: pick.y } }, PV);
+    }
     await expect("staff: a ride given back shows the reason in its dispatch log", call("GET", `/admin/bookings/${b5.id}`, null, T), 200,
       (j) => j.dispatch?.some((x) => x.outcome === "released" && x.reason === "changed_mind"));
     await expect("staff: set an idle captain offline", call("POST", `/admin/captains/${d1}/offline`, null, T), 200, (j) => j.captains.find((x) => x.driverId === d1)?.status === "offline");

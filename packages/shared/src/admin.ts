@@ -158,8 +158,10 @@ export interface DispatchStep {
   offeredAt: string;
   /** Distance to the pickup when offered (km); null for offers made before it was recorded. */
   km: number | null;
-  /** pending · accepted · declined · timeout · withdrawn · released */
+  /** pending · accepted · declined · timeout · unreached (never shown on the captain's phone) · withdrawn · released */
   outcome: string;
+  /** When the captain's app first showed it; null if it never did. */
+  seenAt?: string | null;
   decidedAt: string | null;
   /** Why the captain gave an accepted ride back (CAPTAIN_RELEASE_REASONS id). */
   reason: string | null;

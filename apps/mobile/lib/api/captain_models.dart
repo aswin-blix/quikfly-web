@@ -52,12 +52,14 @@ class CityGeo {
 /// DRIVER_RULES / Settings as the API reports them (GET /driver → rules).
 class CaptainRules {
   const CaptainRules({
-    required this.offerSeconds, required this.pingIdleSeconds, required this.pingBusySeconds, required this.searchRadiusKm,
+    required this.offerSeconds, required this.pingIdleSeconds, this.pingIdleNoPushSeconds = 5, required this.pingBusySeconds, required this.searchRadiusKm,
     required this.arrivedRadiusKm, required this.pinTries, required this.pinLockMinutes, required this.cancelPenaltyPercent,
     required this.cancelPenaltyCap, required this.releaseReasons, required this.model, required this.commissionPercent,
     required this.dailyFeePaise, required this.demoLocation,
   });
   final int offerSeconds, pingIdleSeconds, pingBusySeconds, pinTries, pinLockMinutes, cancelPenaltyPercent, cancelPenaltyCap, dailyFeePaise;
+  /// The idle heartbeat on a phone where push isn't working: the heartbeat is then how offers arrive (5 if the API is older).
+  final int pingIdleNoPushSeconds;
   final double searchRadiusKm, arrivedRadiusKm, commissionPercent;
   final List<ReleaseReason> releaseReasons;
   /// 'commission' or 'dailyFee'.
@@ -76,6 +78,7 @@ class CaptainRules {
       ? fallback
       : CaptainRules(
           offerSeconds: _int(j['offerSeconds']), pingIdleSeconds: _int(j['pingIdleSeconds']), pingBusySeconds: _int(j['pingBusySeconds']),
+          pingIdleNoPushSeconds: j['pingIdleNoPushSeconds'] == null ? 5 : _int(j['pingIdleNoPushSeconds']),
           searchRadiusKm: _num(j['searchRadiusKm']), arrivedRadiusKm: _num(j['arrivedRadiusKm']), pinTries: _int(j['pinTries']),
           pinLockMinutes: _int(j['pinLockMinutes']), cancelPenaltyPercent: _int(j['cancelPenaltyPercent']), cancelPenaltyCap: _int(j['cancelPenaltyCap']),
           releaseReasons: [for (final r in (j['releaseReasons'] as List? ?? const [])) ReleaseReason.fromJson(r as Json)],

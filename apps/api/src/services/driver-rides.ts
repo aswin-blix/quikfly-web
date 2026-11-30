@@ -71,11 +71,20 @@ export async function captainState(db: D1Database, c: CaptainContext): Promise<C
   const [duty, settings] = await Promise.all([dutyOf(db, c.id), getSettings(db)]);
   const now = Date.now();
   const offerRow = await db.prepare(
-    `SELECT o.ride_id, o.expires_at, r.data FROM ride_offers o JOIN rides r ON r.id = o.ride_id AND r.offer_seq = o.seq
+    `SELECT o.ride_id, o.expires_at, o.seen_at, r.data FROM ride_offers o JOIN rides r ON r.id = o.ride_id AND r.offer_seq = o.seq
      WHERE o.driver_id = ? AND o.outcome = 'pending' AND o.expires_at > ? AND r.phase = 'searching' AND r.status <> 'cancelled'
      ORDER BY o.offered_at DESC LIMIT 1`,
-  ).bind(c.id, new Date(now).toISOString()).first<{ ride_id: string; expires_at: string; data: string }>();
+  ).bind(c.id, new Date(now).toISOString()).first<{ ride_id: string; expires_at: string; seen_at: string | null; data: string }>();
   let offer: CaptainOffer | null = null;
+  if (offerRow && !offerRow.seen_at) {
+    // This reply is the first to put the offer on the captain's screen: their full time to answer starts now,
+    // however long it took to arrive (a push in a second, or the next heartbeat). Only the first reply sets it.
+    const seenAt = new Date(now).toISOString(), until = new Date(now + settings.driverOfferSeconds * 1000).toISOString();
+    const shown = await db.prepare(
+      "UPDATE ride_offers SET seen_at = ?3, expires_at = ?4 WHERE ride_id = ?1 AND driver_id = ?2 AND outcome = 'pending' AND seen_at IS NULL AND expires_at > ?3",
+    ).bind(offerRow.ride_id, c.id, seenAt, until).run();
+    if (shown.meta.changes) offerRow.expires_at = until;
+  }
   if (offerRow) {
     const ride = parseRide(offerRow.data);
     offer = {

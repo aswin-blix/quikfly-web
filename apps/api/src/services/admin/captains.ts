@@ -83,11 +83,11 @@ export async function setCaptainOffline(db: D1Database, adminId: string, driverI
 /** A live ride's dispatch log for its booking: every offer in order. Empty for simulated rides. */
 export async function dispatchLog(db: D1Database, bookingId: string): Promise<DispatchStep[]> {
   const { results } = await db.prepare(
-    `SELECT o.seq, o.driver_id, d.name, d.vendor_id, o.offered_at, o.km, o.outcome, o.decided_at, o.reason
+    `SELECT o.seq, o.driver_id, d.name, d.vendor_id, o.offered_at, o.km, o.outcome, o.seen_at, o.decided_at, o.reason
      FROM bookings b JOIN ride_offers o ON o.ride_id = b.ride_id JOIN vendor_drivers d ON d.id = o.driver_id
      WHERE b.id = ? ORDER BY o.seq`,
-  ).bind(bookingId).all<{ seq: number; driver_id: string; name: string; vendor_id: string; offered_at: string; km: number | null; outcome: string; decided_at: string | null; reason: string | null }>();
+  ).bind(bookingId).all<{ seq: number; driver_id: string; name: string; vendor_id: string; offered_at: string; km: number | null; outcome: string; seen_at: string | null; decided_at: string | null; reason: string | null }>();
   return results.map((o) => ({
-    seq: o.seq, driverId: o.driver_id, driverName: o.name, vendorId: o.vendor_id, offeredAt: o.offered_at, km: o.km, outcome: o.outcome, decidedAt: o.decided_at, reason: o.reason,
+    seq: o.seq, driverId: o.driver_id, driverName: o.name, vendorId: o.vendor_id, offeredAt: o.offered_at, km: o.km, outcome: o.outcome, seenAt: o.seen_at, decidedAt: o.decided_at, reason: o.reason,
   }));
 }

@@ -9,6 +9,12 @@ import type { MapPoint } from "./geo";
 export const DRIVER_RULES = {
   /** An online captain with nothing to do asks this often (seconds); a push wakes the app sooner. */
   pingIdleSeconds: 15,
+  /**
+   * The same, on a phone where push isn't working (no Firebase in the build, or notifications refused): the heartbeat
+   * is then the only way an offer arrives, so it must come well inside driverOfferReachSeconds. Inside the
+   * captains' notice's "5 to 15 seconds".
+   */
+  pingIdleNoPushSeconds: 5,
   /** With an offer on screen or a ride under way. */
   pingBusySeconds: 5,
   /** A customer waiting for a captain. */
@@ -22,6 +28,12 @@ export const DRIVER_RULES = {
   noCaptainSeconds: 10,
   /** The most a captain can be charged for giving a ride back without a valid reason (₹); the 2025 guidelines' cap. */
   cancelPenaltyCap: 100,
+  /**
+   * Dispatch asks only captains it can reach in time: heard from within this many seconds (two idle heartbeats), or
+   * with QuikFly Captain registered for push, which wakes the phone at once. Online for longer silences
+   * (driverStaleSeconds) still counts for staff, but an offer would run out unseen.
+   */
+  reachableSeconds: 30,
 } as const;
 
 /** A live ride's progress. Simulated rides have none (the customer's app plays them). */
@@ -102,6 +114,8 @@ export interface CaptainProfile {
 export interface CaptainRules {
   offerSeconds: number;
   pingIdleSeconds: number;
+  /** The idle heartbeat on a phone where push isn't working (DRIVER_RULES.pingIdleNoPushSeconds). */
+  pingIdleNoPushSeconds: number;
   pingBusySeconds: number;
   searchRadiusKm: number;
   /** "Arrived" works only this near the pickup (km); 0 = anywhere. */

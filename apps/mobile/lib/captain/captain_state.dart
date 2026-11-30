@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/api.dart';
 import '../state/providers.dart';
+import '../state/push.dart';
 import 'location.dart';
 import 'speech.dart';
 
@@ -161,13 +162,18 @@ class CaptainController extends Notifier<CaptainLive> {
     _schedule();
   }
 
-  /// The next heartbeat: sooner with an offer or a ride (DRIVER_RULES.pingBusySeconds), none while offline.
+  /// The next heartbeat: sooner with an offer or a ride (DRIVER_RULES.pingBusySeconds), none while offline. While
+  /// waiting, a phone that gets push is woken by each offer, so it asks every pingIdleSeconds; without push the
+  /// heartbeat is the only way an offer arrives, so it asks every pingIdleNoPushSeconds (the API gives an offer
+  /// driverOfferReachSeconds to reach the phone, and the time to answer starts when it shows).
   void _schedule() {
     _timer?.cancel();
     final s = state.state;
     if ((!_foreground && !_usingGps) || s == null || (!s.duty.online && s.ride == null)) return;
     final busy = s.offer != null || s.ride != null;
-    _timer = Timer(Duration(seconds: busy ? _rules.pingBusySeconds : _rules.pingIdleSeconds), refresh);
+    final pushOn = ref.read(pushProvider).status == PushStatus.on;
+    final idle = pushOn ? _rules.pingIdleSeconds : _rules.pingIdleNoPushSeconds;
+    _timer = Timer(Duration(seconds: busy ? _rules.pingBusySeconds : idle), refresh);
   }
 
   /// Runs an action. Returns the API's message when it failed (also kept in [CaptainLive.error]).
