@@ -54,8 +54,16 @@ Order: S1, S2 (the switch the owner turns on next is `featureLiveDrivers`), S4, 
 2. ✅ `world.mjs`, `integration_test` (dev dependency), helpers in `integration_test/support/world.dart`, and the runner `apps/mobile/tool/e2e.sh`. Captain uses a demo location (no GPS on the Simulator).
 3. ✅ S1 (and finding 1 fixed) and S2: the customer app's screens during a live ride, with the captain played through `/driver` (`CaptainActor` in `integration_test/support/world.dart`: notice, online at a demo location, pings like the app so dispatch counts it reachable).
 4. ✅ S4 (finding 2 fixed) and S3. The camera and gallery are a stand-in in tests (`integration_test/support/photos.dart`: the iOS photo picker is outside Flutter), so the photo itself is the only part not picked by hand.
-5. 🔄 S5 ✅ (Playwright set up: `e2e/`, `npm run e2e:web`; it starts the website on :3200 and admin on :3300), S6 ✅, S7 ✅, S8 ✅, S9 ✅; **next:** the admin pages S3 and S4 checked only through the API (partner review, Captains), then step 6, plus the admin pages S3 and S4 checked only through the API (partner review, Captains).
-6. ⬜ One command to run everything (`npm run e2e`), the results here, and every break found fixed in its own PR.
+5. 🔄 S5–S9 ✅ (Playwright set up: `e2e/`, `npm run e2e:web`; it starts the website on :3200 and admin on :3300). **Next:** the two admin pages S3 and S4 checked only through the API, in the browser: partner review (`/vendors/view`: approve sections, send one back, approve, sticker) and Captains (`/captains`: a captain online, then on a ride).
+6. ⬜ One command to run everything (`npm run e2e`: the Simulator tests then the browser tests), the results here, and every break found fixed in its own PR.
+
+### Resume (next session)
+
+1. Start the local API in the background: `cd apps/api && npx wrangler dev --port 8787 --test-scheduled`.
+2. Check the setup: `SIM=CEE0DC2E-31E3-4E22-B771-5828E3A44A94 apps/mobile/tool/e2e.sh` (the nine Simulator tests, about 12 min; give the full UDID of the iPhone 18 Pro Simulator, as the default may pick a new model) and `npm run e2e:web` (the browser tests, about 45 s; starts the website and admin itself).
+3. Write the admin partner-review and Captains specs in `e2e/web/`, then `npm run e2e` in the root `package.json`, then record the results in the table above.
+
+Results on 2026-11-30 (main `bbf263a`): Simulator 9/9 (S1 49 s, S2 44 s, S3 1 min 46 s, S4a 28 s, S4b 38 s, S6a 47 s, S7a 59 s, S8b 7 s, S9a 1 min 10 s); browser 10/10 (S5, S6b, S7b, S8a and S9b at 390 px and desktop).
 
 ## How to run
 
@@ -78,6 +86,13 @@ Quick parcels have **no real captain yet**: the API gives each one a simulated c
 **The phone:** the owner's Android phone holds the released apps, signed in to production. A test build has the same package names with a different signing key, so installing one would remove them. A real-device pass needs separate test package names first (for example `com.quikfly.app.e2e`), so test builds sit beside the released ones. That's planned for after S1–S9 on the Simulator.
 
 ## Findings
+
+Observations, not fixed (no change asked for yet):
+- **The app's parcel screen re-reads only every 30 s** (`ParcelRules.poll`): a sender watching it waits up to half a minute to see a counter's move (pull to refresh shows it at once). S6a.
+- **Quick parcels have no real captain yet**: the API gives each a simulated one and the sender confirms both hand-offs (see "How to run"). S5.
+- **The website's pickup code** (`components/parcel/CourierSteps.tsx`) puts its spoken label in an `aria-label` on a `<p>`, which screen readers don't announce; the visible "Pickup code" heading above it still reads first. S5.
+- **The local D1 holds old open SOS alerts and support tickets** from earlier smoke and contract runs (not from these tests, which close what they open). Close them before `npm run smoke`.
+
 
 1. ✅ **Fixed and deployed 2026-11-30 (#198; API `3b877df5`, migration `0038`; the 5 s no-push heartbeat ships with the next app release): the time to answer now starts when the offer shows, with a separate time to reach the phone; see [driver-app-plan.md → Offer delivery](driver-app-plan.md#offer-delivery-2026-11-30).** S1 now runs with production's 15 s and passes: the offer showed 5 s after booking. Original finding: **offers can be missed without push** (S1, 2026-11-30). An offer is open for `driverOfferSeconds` (production: **15 s**) from booking. Captain is woken at once by push, but without push (no Firebase file in the build, notifications refused, iPhone builds today) it sees an offer only at its next heartbeat, every `pingIdleSeconds` = **15 s** while waiting. Measured: booked 16:46:20, offer first seen 16:46:35. At production's values a captain without push sees an offer with 0 s left, or never. Options:
    - raise `driverOfferSeconds` to 25–30 s (Admin → Settings, no release; riders wait a little longer when a captain doesn't answer);
