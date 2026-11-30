@@ -37,7 +37,7 @@ Production is never touched: the world, the switches and every test run only aga
 |---|---|---|---|---|
 | S1 | Live ride: offer → accept → arrived → PIN → complete | **Captain** | rider books and pays | ✅ 2026-11-30 (`captain_live_ride_test.dart`, about 1 min) |
 | S2 | Live ride, the rider's view: searching → captain coming → on trip → done, receipt | **QuikFly** (customer app) | captain accepts, arrives, starts with the PIN, completes | ✅ 2026-11-30 (`ride_live_rider_test.dart`, about 50 s) |
-| S3 | Partner onboarding: register, documents, staff send a section back, fix, approval, joining fee, agreement, live | **Partner** app, then **admin** | staff decisions / partner steps | ⬜ |
+| S3 | Partner onboarding: a new owner signs up, fills all six sections (photos through a stand-in for the camera and gallery), submits; staff approve five and send the insurance back with a note; the partner sees the note (and gets the inbox message), fixes it, sends again; staff approve; fee, agreement, sticker request; staff mark the sticker; the app opens the live dashboard with the vehicle | **Partner** app; admin through its API | staff decisions | ✅ 2026-11-30 (`partner_onboarding_test.dart`, about 1 min 50 s; a new number each run) |
 | S4 | Captain readiness: the partner takes the captain off the vehicle → Captain says why and won't go online (admin shows the same reason); put back → online; admin and Partner see them online. Partner assigns the driver on screen; its Drivers tab follows Online → On a ride → Online → offline, and Trips lists the ride | **Captain** (S4a), **Partner** (S4b); admin through its API (its page with Playwright in step 5) | the partner / the captain and a rider | ✅ 2026-11-30 (`captain_readiness_test.dart` 33 s, `partner_captain_status_test.dart` 43 s) |
 | S5 | Quick parcel: book on the website, captain picks up and delivers with the code, tracking updates | **website** | captain | ⬜ |
 | S6 | Bus parcel: book in the app, counter staff move it in admin, the app's tracking and notifications follow | **QuikFly**, **admin** (counter login) | the other side | ⬜ |
@@ -53,8 +53,8 @@ Order: S1, S2 (the switch the owner turns on next is `featureLiveDrivers`), S4, 
 1. ✅ Baseline (table above).
 2. ✅ `world.mjs`, `integration_test` (dev dependency), helpers in `integration_test/support/world.dart`, and the runner `apps/mobile/tool/e2e.sh`. Captain uses a demo location (no GPS on the Simulator).
 3. ✅ S1 (and finding 1 fixed) and S2: the customer app's screens during a live ride, with the captain played through `/driver` (`CaptainActor` in `integration_test/support/world.dart`: notice, online at a demo location, pings like the app so dispatch counts it reachable).
-4. 🔄 S4 ✅ (finding 2 fixed); **S3 next**.
-5. ⬜ S5–S9 (website and admin with Playwright).
+4. ✅ S4 (finding 2 fixed) and S3. The camera and gallery are a stand-in in tests (`integration_test/support/photos.dart`: the iOS photo picker is outside Flutter), so the photo itself is the only part not picked by hand.
+5. ⬜ S5–S9 (website and admin with Playwright), plus the admin pages S3 and S4 checked only through the API (partner review, Captains). **Next.**
 6. ⬜ One command to run everything (`npm run e2e`), the results here, and every break found fixed in its own PR.
 
 ## How to run

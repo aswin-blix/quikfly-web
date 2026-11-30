@@ -4,7 +4,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The local API (the Simulator shares the Mac's network). Tests refuse any other address.
@@ -214,12 +214,28 @@ Future<void> signInOnScreen(WidgetTester tester, String phone, {String name = 'E
   // The fourth digit sends the code by itself (login_screen.dart), as a person typing it sees.
   await tester.enterText(find.byType(EditableText).last, People.otp);
   await tester.pump(const Duration(milliseconds: 300));
-  final next = await firstOf(tester, [find.text('Create my account'), find.text('I agree, continue')], timeout: const Duration(seconds: 8));
-  if (next == 0) {
-    await tester.enterText(find.byType(EditableText).first, name);
-    await tapOn(tester, find.text('Create my account'));
+  // Then, in whatever order they come: the privacy notice (it covers the whole app, name step included, so a person
+  // agrees first) and, for a new number, the name step. Done when neither shows for a few seconds.
+  final agree = find.text('I agree, continue'), create = find.text('Create my account');
+  for (var round = 0; round < 4; round++) {
+    final step = await firstOf(tester, [agree, create], timeout: Duration(seconds: round == 0 ? 8 : 4));
+    if (step == -1) break;
+    if (step == 0 || agree.evaluate().isNotEmpty) {
+      await tapOn(tester, agree);
+      await pumpGone(tester, agree);
+    } else {
+      await tester.enterText(find.widgetWithText(TextField, 'Full name'), name);
+      await tapOn(tester, create);
+      await pumpGone(tester, create);
+    }
   }
-  if (next == 1 || await firstOf(tester, [find.text('I agree, continue')], timeout: const Duration(seconds: 5)) == 0) {
-    await tapOn(tester, find.text('I agree, continue'));
+}
+
+/// Pumps until [finder] has gone (a screen closing after a tap).
+Future<void> pumpGone(WidgetTester tester, Finder finder, {Duration timeout = const Duration(seconds: 15)}) async {
+  final end = DateTime.now().add(timeout);
+  while (finder.evaluate().isNotEmpty && DateTime.now().isBefore(end)) {
+    await tester.pump(const Duration(milliseconds: 300));
   }
+  if (finder.evaluate().isNotEmpty) throw TestFailure('Still on screen: ${finder.describeMatch(Plurality.one)}. On screen: ${screenTexts()}');
 }
