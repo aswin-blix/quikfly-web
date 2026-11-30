@@ -1,10 +1,16 @@
 // The interconnect tests' world (docs/interconnect-test-plan.md): a known set of people and vehicles in the LOCAL D1,
 // built through the API exactly as the apps and admin would build it. Running it again reuses what's there.
-//   node apps/api/scripts/e2e/world.mjs [baseUrl]      prints the world as JSON on stdout (progress on stderr)
+//   node apps/api/scripts/e2e/world.mjs [baseUrl]          prints the world as JSON on stdout (progress on stderr)
+//   node apps/api/scripts/e2e/world.mjs --reset [baseUrl]  puts back the settings the world changed (tool/e2e.sh does
+//                                                          this after the tests, so smoke and contract tests see the usual ones)
 // Local only: it creates a staff owner straight in D1 and flips switches, so it refuses any other address.
 import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
-const BASE = (process.argv[2] || "http://127.0.0.1:8787/v1").replace(/\/$/, "");
+const RESET = process.argv.includes("--reset");
+const BASE = (process.argv.filter((a) => a !== "--reset")[2] || "http://127.0.0.1:8787/v1").replace(/\/$/, "");
+/** The settings as they were before the world changed them (local .wrangler state, never committed). */
+const SAVED = new URL("../../.wrangler/e2e-settings-before.json", import.meta.url);
 if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+\/v1$/.test(BASE)) {
   console.error("world.mjs runs against a local API only (http://127.0.0.1:<port>/v1).");
   process.exit(2);
@@ -55,11 +61,24 @@ if (made.status !== 0) throw new Error("create-admin failed");
 const T = (await must("staff login", "POST", "/admin/auth/login", { email: P.staff.email, password: P.staff.password })).token;
 
 // Switches the scenarios need; simulated captains off so an offer waits for the real one.
-await must("settings", "PATCH", "/admin/settings", {
+const WORLD_SETTINGS = {
   featureLiveDrivers: true, liveRideBike: true, liveRideAuto: true, liveRideCab: true, rideSimulateDrivers: false, serviceParcel: true,
-  // The longest offer window: without push (the Simulator has none) Captain sees an offer only at its next heartbeat.
-  driverOfferSeconds: 60,
-}, T);
+  // Production's offer timing: the Simulator has no push, so this also proves offers reach a phone without it.
+  driverOfferSeconds: 15, driverOfferReachSeconds: 20,
+};
+if (RESET) {
+  if (existsSync(SAVED)) {
+    await must("restore settings", "PATCH", "/admin/settings", JSON.parse(readFileSync(SAVED, "utf8")), T);
+    rmSync(SAVED);
+    log("settings put back");
+  }
+  process.exit(0);
+}
+if (!existsSync(SAVED)) {
+  const before = (await must("config", "GET", "/config")).settings;
+  writeFileSync(SAVED, JSON.stringify(Object.fromEntries(Object.keys(WORLD_SETTINGS).filter((k) => k in before).map((k) => [k, before[k]]))));
+}
+await must("settings", "PATCH", "/admin/settings", WORLD_SETTINGS, T);
 
 // Partner: an application with a car, reviewed and live.
 const PV = await signIn(P.partner.phone, P.partner.name);

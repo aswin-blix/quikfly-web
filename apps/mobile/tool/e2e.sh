@@ -26,4 +26,6 @@ for t in "${tests[@]}"; do
   echo "── $t ($(flavor_of "$t"))"
   zsh -ic "fvm flutter test integration_test/${t}_test.dart --flavor $(flavor_of "$t") -d $SIM --dart-define=API_URL=$API" || status=1
 done
+# Put back the settings the world changed, so the smoke and contract tests see the usual ones.
+node ../api/scripts/e2e/world.mjs --reset "$API" > /dev/null
 exit $status
