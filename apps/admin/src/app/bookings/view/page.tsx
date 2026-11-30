@@ -244,7 +244,7 @@ export default function Page() {
 }
 
 const OUTCOME_LABEL: Record<string, string> = {
-  pending: "Deciding", accepted: "Accepted", declined: "Declined", timeout: "Didn't answer", withdrawn: "Withdrawn (rider cancelled)", released: "Gave it back",
+  pending: "Deciding", accepted: "Accepted", declined: "Declined", timeout: "Didn't answer", unreached: "Didn't reach their phone", withdrawn: "Withdrawn (rider cancelled)", released: "Gave it back",
 };
 
 /** A live ride's dispatch log: who was offered it, in order, how far away, and what each did. Answers "why did nobody come?". */

@@ -68,7 +68,7 @@ Money does not change shape: the customer still books the ride, is matched, then
 Released apps run the timers themselves and would "complete" a live ride after 21 seconds. Live dispatch therefore reaches only clients that declare it, the same way parcels did: `Accept: application/json; services=parcel; rides=live` (`packages/shared/src/clients.ts`, copied in `models.dart`). Anything else gets a simulated ride exactly as today.
 
 ### Settings (all in `packages/shared/src/settings.ts`, editable in admin)
-`featureLiveDrivers` (false: the master switch), `rideSimulateDrivers` (true), `driverDemoLocation` (true), `driverOfferSeconds` 15, `driverOfferMaxDrivers` 5, `driverSearchSeconds` 90, `driverSearchRadiusKm` 5, `driverStaleSeconds` 60.
+`featureLiveDrivers` (false: the master switch), `rideSimulateDrivers` (true), `driverDemoLocation` (true), `driverOfferSeconds` 15 (counted from when the captain's app shows the offer), `driverOfferReachSeconds` 20 (time for the offer to reach the app; see "Offer delivery" below), `driverOfferMaxDrivers` 5, `driverSearchSeconds` 90, `driverSearchRadiusKm` 5, `driverStaleSeconds` 60.
 
 ### Notifications and privacy
 - `PUSH_APPS` gains `captain`; kinds start with `driver.` (`driver.offer`, `driver.cancelled`, `driver.account`). `pushNew`'s two-way SQL split and Flutter's `NotificationScope.shows` become a per-app prefix map (both rules change together, per AGENTS.md).
@@ -188,7 +188,8 @@ The aim: staff can run live rides without a developer, and a captain is never su
 | Going live | `rideSimulateDrivers` | on | 1 (built) | When no captain takes a ride: on falls back to a simulated one (demo), off tells the rider honestly. Turn off for real operations. |
 | Going live | `driverDemoLocation` | on | 1 (built) | Captains may use a pretend position. Admin shows a "test mode" banner while it is on; turn off before real riders. |
 | Matching | `driverSearchRadiusKm` | 5 | 1 (built) | How far a captain can be from the pickup. |
-| Matching | `driverOfferSeconds` | 15 | 1 (built) | Time to answer an offer. The app shows the same countdown. |
+| Matching | `driverOfferSeconds` | 15 | 1 (built) | Time to answer an offer, from when the app shows it. The app shows the same countdown. |
+| Matching | `driverOfferReachSeconds` | 20 | built 2026-11-30 | Time for an offer to reach the captain's app. Not shown by then: "not reached", next captain. |
 | Matching | `driverOfferMaxDrivers`, `driverSearchSeconds` | 5, 90 | 1 (built) | When to stop looking. |
 | Matching | `driverStaleSeconds` | 60 | 1 (built) | A silent app goes offline after this. |
 | Trip | `driverArrivedRadiusKm` | 0.3 (0 = no check) | 2 | "Arrived" only works near the pickup, so a waiting clock can't be started from far away (a known complaint about other apps). |
@@ -245,3 +246,19 @@ A "How it works" page built from the live values, never typed by hand: time to a
 - Background location on Android: [geolocator notes](https://www.github.com/Baseflow/flutter-geolocator/issues/1395), [ArcGIS on foreground services](https://developers.arcgis.com/flutter/device-location/background-location-tracking/)
 
 These are press and vendor pages read once; check the current app or the official text before quoting any figure to a driver or a regulator.
+
+## Offer delivery (2026-11-30)
+
+Found by the interconnect test S1 ([interconnect-test-plan.md](interconnect-test-plan.md), finding 1). Before this change, an offer's 15 s ran from when the server made it. Captain without push sees offers only at its idle heartbeat (15 s), so a driver could get an offer with no time left, or never see it.
+
+Now an offer has two clocks:
+
+1. **Reach** (`driverOfferReachSeconds`, 20 s). `ride_offers.expires_at` starts as offered + 20 s. The first captain reply that carries the offer (`captainState`: ping, duty, accept…) sets `seen_at` and moves `expires_at` to now + `driverOfferSeconds`, so the driver's countdown is the whole answer time however long delivery took. An offer still unseen at its deadline ends as **`unreached`** (admin ride log: "Didn't reach their phone"), not `timeout`, and goes to the next captain.
+2. **Answer** (`driverOfferSeconds`, 15 s), from `seen_at`.
+
+**Who gets offers:** online captains heard from within `DRIVER_RULES.reachableSeconds` (30 s), or with QuikFly Captain registered for push (`push_devices.app = 'captain'`), which wakes the phone at once. Captains silent longer are still "online" for staff until `driverStaleSeconds`, but aren't offered rides.
+
+**The heartbeat** while waiting is 15 s when the phone's push is on, and `pingIdleNoPushSeconds` (5 s) otherwise (Captain reads `PushStatus`). That's inside the captains' notice's "about every 5 to 15 seconds", so the notice is unchanged. Older Captain builds (0.1.21) keep the 15 s heartbeat. The reach clock still protects them: they get the full 15 s to answer, and an offer only passes on unseen if it takes over 20 s to reach them.
+
+Measured on the Simulator (no push), with production's values: booked → offer on screen in 5 s (before: 15 s) → accepted 1 s later. Migration `0038_offer_seen.sql`.
+

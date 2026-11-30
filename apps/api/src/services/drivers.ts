@@ -105,6 +105,7 @@ export function captainRules(settings: Settings): CaptainRules {
   return {
     offerSeconds: settings.driverOfferSeconds,
     pingIdleSeconds: DRIVER_RULES.pingIdleSeconds,
+    pingIdleNoPushSeconds: DRIVER_RULES.pingIdleNoPushSeconds,
     pingBusySeconds: DRIVER_RULES.pingBusySeconds,
     searchRadiusKm: settings.driverSearchRadiusKm,
     arrivedRadiusKm: settings.driverArrivedRadiusKm ?? 0,

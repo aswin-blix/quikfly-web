@@ -17,7 +17,10 @@ export interface Wake { push: boolean }
 interface SearchRow { id: string; user_id: string; data: string; phase_at: string; offer_seq: number; outcome: string | null; expires_at: string | null }
 interface Candidate { id: string; user_id: string; x: number; y: number; idle_since: string | null; km?: number }
 
-/** The next captain to ask: online, heard from recently, free, on the right kind of vehicle, near enough and not asked before. */
+/**
+ * The next captain to ask: online and reachable in time (heard from within DRIVER_RULES.reachableSeconds, or with
+ * QuikFly Captain registered for push), free, on the right kind of vehicle, near enough and not asked before.
+ */
 async function nextCaptain(db: D1Database, settings: Settings, ride: LiveRide, riderId: string): Promise<Candidate | null> {
   const type = vehicleTypeForRide(ride.quote.option);
   if (!type) return null;
@@ -29,11 +32,13 @@ async function nextCaptain(db: D1Database, settings: Settings, ride: LiveRide, r
      JOIN vendor_vehicles vv ON vv.id = d.vehicle_id AND vv.status = 'active' AND vv.type = ?2
      JOIN vendors ve ON ve.id = d.vendor_id AND ve.status = 'active'
      WHERE s.online = 1 AND s.ride_id IS NULL AND s.x IS NOT NULL AND s.seen_at >= ?3 AND d.user_id <> ?4
+       AND (s.seen_at >= ?7 OR EXISTS (SELECT 1 FROM push_devices p WHERE p.user_id = d.user_id AND p.app = 'captain'))
        AND (?5 = 0 OR d.gender = 'female')
        AND NOT EXISTS (SELECT 1 FROM ride_offers o WHERE o.ride_id = ?1 AND o.driver_id = d.id)
        AND NOT EXISTS (SELECT 1 FROM ride_offers o WHERE o.driver_id = d.id AND o.outcome = 'pending' AND o.expires_at > ?6)
      LIMIT 200`,
-  ).bind(ride.id, type, new Date(now - settings.driverStaleSeconds * 1000).toISOString(), riderId, isWomenOnly(ride.quote.option) ? 1 : 0, new Date(now).toISOString())
+  ).bind(ride.id, type, new Date(now - settings.driverStaleSeconds * 1000).toISOString(), riderId, isWomenOnly(ride.quote.option) ? 1 : 0, new Date(now).toISOString(),
+    new Date(now - DRIVER_RULES.reachableSeconds * 1000).toISOString())
     .all<Candidate>();
   const near = results
     .map((c) => ({ c, km: mapDistanceKm(c, ride.pickup) }))
@@ -69,6 +74,10 @@ async function giveUp(db: D1Database, settings: Settings, row: SearchRow, ride: 
   await notify(db, row.user_id, { kind: "ride.captain", ref: `${row.id}:none`, bookingId: paid?.id ?? null, title: "No captain found", body: NO_CAPTAIN });
 }
 
+/** How long an offer has to reach the captain's app (the setting may be missing while an older API serves). */
+export const offerReachSeconds = (settings: Settings) => settings.driverOfferReachSeconds ?? DEFAULT_OFFER_REACH_SECONDS;
+const DEFAULT_OFFER_REACH_SECONDS = 20;
+
 /** Moves one ride's search forward if it is due: times out a silent offer, then asks the next captain or gives up. */
 export async function advanceDispatch(db: D1Database, rideId: string, wake?: Wake): Promise<void> {
   const row = await db.prepare(
@@ -79,8 +88,9 @@ export async function advanceDispatch(db: D1Database, rideId: string, wake?: Wak
   if (!row) return;
   const now = Date.now();
   if (row.outcome === "pending") {
-    if (Date.parse(row.expires_at!) > now) return; // still theirs to answer
-    await db.prepare("UPDATE ride_offers SET outcome = 'timeout', decided_at = ?3 WHERE ride_id = ?1 AND seq = ?2 AND outcome = 'pending'")
+    if (Date.parse(row.expires_at!) > now) return; // still on its way to them, or theirs to answer
+    // Shown and not answered is 'timeout'; never shown on their phone is 'unreached' (no mark against the captain).
+    await db.prepare("UPDATE ride_offers SET outcome = CASE WHEN seen_at IS NULL THEN 'unreached' ELSE 'timeout' END, decided_at = ?3 WHERE ride_id = ?1 AND seq = ?2 AND outcome = 'pending'")
       .bind(rideId, row.offer_seq, new Date(now).toISOString()).run();
   }
   const settings = await getSettings(db);
@@ -94,13 +104,15 @@ export async function advanceDispatch(db: D1Database, rideId: string, wake?: Wak
     return;
   }
   const seq = row.offer_seq + 1;
+  // Until the captain's app shows it, the offer has driverOfferReachSeconds to arrive; showing it starts the
+  // driverOfferSeconds to answer (captainState).
   const [offered] = await db.batch([
     db.prepare(
       `INSERT OR IGNORE INTO ride_offers (ride_id, driver_id, seq, offered_at, expires_at, km)
        SELECT ?1, ?2, ?3, ?4, ?5, ?6
        WHERE EXISTS (SELECT 1 FROM rides WHERE id = ?1 AND offer_seq = ?3 - 1 AND phase = 'searching' AND status <> 'cancelled')
          AND EXISTS (SELECT 1 FROM driver_state WHERE driver_id = ?2 AND online = 1 AND ride_id IS NULL)`,
-    ).bind(rideId, captain.id, seq, new Date(now).toISOString(), new Date(now + settings.driverOfferSeconds * 1000).toISOString(), captain.km ?? null),
+    ).bind(rideId, captain.id, seq, new Date(now).toISOString(), new Date(now + offerReachSeconds(settings) * 1000).toISOString(), captain.km ?? null),
     db.prepare("UPDATE rides SET offer_seq = ?2 WHERE id = ?1 AND offer_seq = ?2 - 1 AND EXISTS (SELECT 1 FROM ride_offers WHERE ride_id = ?1 AND seq = ?2)").bind(rideId, seq),
   ]);
   if (!offered.meta.changes) return;

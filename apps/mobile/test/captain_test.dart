@@ -53,7 +53,7 @@ final _profile = {
   'notice': {'version': 'captain-2026-11-28', 'agreedAt': '2026-11-28T06:00:00.000Z'},
   'duty': _duty(),
   'rules': {
-    'offerSeconds': 15, 'pingIdleSeconds': 15, 'pingBusySeconds': 5, 'searchRadiusKm': 5, 'arrivedRadiusKm': 0.3, 'pinTries': 5, 'pinLockMinutes': 15,
+    'offerSeconds': 15, 'pingIdleSeconds': 15, 'pingIdleNoPushSeconds': 5, 'pingBusySeconds': 5, 'searchRadiusKm': 5, 'arrivedRadiusKm': 0.3, 'pinTries': 5, 'pinLockMinutes': 15,
     'cancelPenaltyPercent': 0, 'cancelPenaltyCap': 100,
     'releaseReasons': [
       {'id': 'rider_no_show', 'label': "Rider didn't show up", 'valid': true},
@@ -121,6 +121,7 @@ void main() {
     final p = CaptainLookup.fromJson({'captain': _profile}).captain!;
     expect(p.regNumber, 'TN10QF1234');
     expect(p.rules.offerSeconds, 15);
+    expect(p.rules.pingIdleNoPushSeconds, 5, reason: 'without push the heartbeat is how offers arrive');
     expect(p.rules.releaseReasons.first.valid, isTrue);
     expect(p.duty.position, const MapPoint(62, 30));
     final s = CaptainState.fromJson({'duty': _duty(), 'offer': {..._trip(), 'expiresAt': '2026-11-27T10:00:15.000Z', 'secondsLeft': 15}, 'ride': null});
@@ -147,6 +148,8 @@ void main() {
 
   test('older APIs without rules fall back to the shared defaults', () {
     expect(CaptainRules.fromJson(null).pinTries, 5);
+    final older = Map<String, dynamic>.from(_profile['rules'] as Map)..remove('pingIdleNoPushSeconds');
+    expect(CaptainRules.fromJson(older).pingIdleNoPushSeconds, 5, reason: 'an API from before offer delivery still gets the fast no-push heartbeat');
   });
 
   test('offers are read in the captain\'s language', () {
