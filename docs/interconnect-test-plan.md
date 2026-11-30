@@ -35,7 +35,7 @@ Production is never touched: the world, the switches and every test run only aga
 
 | # | Flow | Screens under test | Played by script | Status |
 |---|---|---|---|---|
-| S1 | Live ride: offer → accept → arrived → PIN → complete | **Captain** | rider books and pays | ⬜ |
+| S1 | Live ride: offer → accept → arrived → PIN → complete | **Captain** | rider books and pays | ✅ 2026-11-30 (`captain_live_ride_test.dart`, about 1 min) |
 | S2 | Live ride, the rider's view: searching → captain coming → on trip → done, receipt | **QuikFly** (customer app) | captain accepts, moves, completes | ⬜ |
 | S3 | Partner onboarding: register, documents, staff send a section back, fix, approval, joining fee, agreement, live | **Partner** app, then **admin** | staff decisions / partner steps | ⬜ |
 | S4 | Captain readiness: staff assign the driver, Captain signs in, notice, goes online; admin Captains page shows them online; Partner fleet shows "on a ride" | **Captain**, **admin**, **Partner** | the ride | ⬜ |
@@ -51,15 +51,27 @@ Order: S1, S2 (the switch the owner turns on next is `featureLiveDrivers`), S4, 
 ## Steps
 
 1. ✅ Baseline (table above).
-2. ⬜ `world.mjs` + the `integration_test` setup (dev dependency, a Simulator runner script, Captain's location).
-3. ⬜ S1 and S2.
+2. ✅ `world.mjs`, `integration_test` (dev dependency), helpers in `integration_test/support/world.dart`, and the runner `apps/mobile/tool/e2e.sh`. Captain uses a demo location (no GPS on the Simulator).
+3. 🔄 S1 ✅; S2 next.
 4. ⬜ S4 and S3.
 5. ⬜ S5–S9 (website and admin with Playwright).
 6. ⬜ One command to run everything (`npm run e2e`), the results here, and every break found fixed in its own PR.
 
-## How to run (filled in as steps land)
+## How to run
 
 ```bash
-npm run dev:api                        # local API :8787 (with --test-scheduled for the cron)
-node apps/api/scripts/e2e/world.mjs    # builds or reuses the local test world
+npm run dev:api                                   # local API :8787 (or: cd apps/api && npx wrangler dev --port 8787 --test-scheduled)
+apps/mobile/tool/e2e.sh captain_live_ride         # builds or reuses the world, boots a Simulator, runs one test
+apps/mobile/tool/e2e.sh                           # every test; SIM=<udid> picks the Simulator
 ```
+
+The test's file name says which app it drives (`captain_…`, `partner_…`, anything else = the customer app). The world sets `driverOfferSeconds` to 60 locally (see finding 1).
+
+**The phone:** the owner's Android phone holds the released apps, signed in to production. A test build has the same package names with a different signing key, so installing one would remove them. A real-device pass needs separate test package names first (for example `com.quikfly.app.e2e`), so test builds sit beside the released ones. That's planned for after S1–S9 on the Simulator.
+
+## Findings
+
+1. **Offers can be missed without push** (S1, 2026-11-30; owner's decision). An offer is open for `driverOfferSeconds` (production: **15 s**) from booking. Captain is woken at once by push, but without push (no Firebase file in the build, notifications refused, iPhone builds today) it sees an offer only at its next heartbeat, every `pingIdleSeconds` = **15 s** while waiting. Measured: booked 16:46:20, offer first seen 16:46:35. At production's values a captain without push sees an offer with 0 s left, or never. Options:
+   - raise `driverOfferSeconds` to 25–30 s (Admin → Settings, no release; riders wait a little longer when a captain doesn't answer);
+   - or lower `pingIdleSeconds` to about 5 s (needs an app release; about 3× the requests per online captain against the free plan's 100,000 a day);
+   - or both, moderately: 25 s offers and 8 s heartbeats.
