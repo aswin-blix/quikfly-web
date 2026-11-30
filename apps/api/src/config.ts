@@ -46,3 +46,19 @@ export const PARCEL_SIM_BATCH = 20;
 export const ERASE_BATCH = 20;
 /** last_active_at is refreshed at most this often per account (one write a day, not one per request). */
 export const ACTIVITY_TOUCH_HOURS = 24;
+
+/**
+ * Google Maps endpoints (docs/maps-plan.md). Field masks pick the cheapest SKU that has what we show: Place Details
+ * needs `displayName` (Pro); routes ask for distance, time and the polyline only (Essentials). `GOOGLE_MAPS_API_BASE`
+ * (env, local tests only) replaces both hosts with a fake server.
+ */
+export const GOOGLE_MAPS = {
+  placesBase: "https://places.googleapis.com",
+  routesBase: "https://routes.googleapis.com",
+  autocompleteMask: "suggestions.placePrediction.placeId,suggestions.placePrediction.structuredFormat",
+  detailsMask: "id,displayName,shortFormattedAddress,location",
+  routesMask: "routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline",
+  regionCodes: ["in"],
+  /** Address parts left out of a place's area, since every place is in the city (the apps add ", Chennai"). */
+  areaNoise: /^(chennai|tamil nadu|india|\d{6}|tamil nadu \d{6})$/i,
+};

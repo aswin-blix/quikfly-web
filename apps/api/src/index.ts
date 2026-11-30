@@ -20,6 +20,7 @@ import { places } from "./routes/places";
 import { privacy } from "./routes/privacy";
 import { rides } from "./routes/rides";
 import { runScheduled } from "./scheduled";
+import { configureMaps } from "./services/google-maps";
 import type { Env } from "./env";
 
 const app = new Hono<AppEnv>();
@@ -33,6 +34,12 @@ app.use(cors({
   allowMethods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
   maxAge: 86400,
 }));
+
+// Google Maps reads its key from the env, the same for every request (docs/maps-plan.md).
+app.use(async (c, next) => {
+  configureMaps(c.env);
+  await next();
+});
 
 const v1 = new Hono<AppEnv>()
   .get("/health", (c) => c.json({ ok: true }))

@@ -16,6 +16,13 @@ export interface Env {
   VAPID_PRIVATE_KEY?: string;
   /** `mailto:` or `https:` contact the push services may use, e.g. mailto:ops@quikfly.in. */
   VAPID_SUBJECT?: string;
+  /**
+   * Secret (optional): the Google Maps server key (Places API (New) and Routes API only). Missing = place search stays
+   * on the catalog and fares use straight-line distance, even with `featureGoogleMaps` on. docs/maps-plan.md.
+   */
+  GOOGLE_MAPS_SERVER_KEY?: string;
+  /** Local tests only: a fake Google server's base URL in place of Google's hosts. Never set in production. */
+  GOOGLE_MAPS_API_BASE?: string;
   /** R2 bucket for partner document photos (wrangler.jsonc → r2_buckets). Missing = uploads switched off. */
   DOCS?: R2Bucket;
 }

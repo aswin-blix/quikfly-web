@@ -146,19 +146,23 @@ export function rideBaseFare(option: RideOption, distanceKm: number, minutes: nu
  * weekday (a bare hour applies only the everyday surge, not surge rules). `rules` are the
  * visible surge rules. `waiveSurge` (a QuikFly Pass) prices without the surge and says how much
  * that saved. A night charge (Settings) is added on top and disclosed in `nightCharge`.
+ * `road` (Google Maps, docs/maps-plan.md): the road's km and driving minutes through every point, used instead of
+ * the straight line on the city map and the ride type's speed.
  */
 export function rideQuotes(
   options: RideOption[], a: Place, b: Place, settings: Settings, when: RideTime | number, stops: Place[] = [], waiveSurge = false, rules: SurgeRule[] = [],
+  road?: { km: number; min: number } | null,
 ): FareQuote[] {
   const t: RideTime = typeof when === "number" ? { hour: when, weekday: -1 } : when;
   const points = [a, ...stops, b];
   const mapUnits = points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - points[i].x, p.y - points[i].y), 0);
-  const distanceKm = Math.max(RIDE_SIM.minDistanceKm, Math.round(mapUnits * RIDE_SIM.kmPerMapUnit * 10) / 10);
+  const km = road ? road.km : mapUnits * RIDE_SIM.kmPerMapUnit;
+  const distanceKm = Math.max(RIDE_SIM.minDistanceKm, Math.round(km * 10) / 10);
   const nightPct = nightPercentAt(settings, t.hour);
   // A pickup or drop at an airport place pays the airport fee (not surged).
   const airportFee = a.airport === "yes" || b.airport === "yes" ? settings.rideAirportFee : 0;
   return options.map((option, i) => {
-    const tripMin = Math.round((distanceKm / (option.speedKmh || RIDE_SIM.speedKmh[option.service])) * 60);
+    const tripMin = road ? Math.max(1, Math.round(road.min)) : Math.round((distanceKm / (option.speedKmh || RIDE_SIM.speedKmh[option.service])) * 60);
     const waitMin = stops.length * settings.rideStopMinutes;
     const durationMin = tripMin + RIDE_SIM.pickupBufferMin + waitMin;
     const raw = rideBaseFare(option, distanceKm, tripMin + settings.rideBilledPickupMinutes + waitMin);

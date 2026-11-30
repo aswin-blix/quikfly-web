@@ -161,10 +161,17 @@ export const mockApi: QuikflyApi = {
   },
   contacts: mockContacts,
 
+  // The demo has no Google Maps: catalog places only, and no road routes.
   places: {
     async search(q) {
       const s = q.trim().toLowerCase();
       return s ? seed.place.filter((p) => `${p.name} ${p.area}`.toLowerCase().includes(s)) : seed.place;
+    },
+    async resolve() {
+      throw new Error("Map search needs the live API. Pick a place from the list.");
+    },
+    async route() {
+      return null;
     },
   },
 

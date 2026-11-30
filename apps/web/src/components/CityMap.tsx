@@ -1,8 +1,11 @@
 "use client";
-// Stylised demo map. Swap for Google Maps / Mapbox / OLA Maps when going live —
-// the props (pickup, drop, vehicle position) stay the same.
+// The ride map. With Google Maps on and a browser key (docs/maps-plan.md) it is GoogleCityMap; otherwise the
+// stylised demo map below. The props (pickup, drop, vehicle position on the city map) are the same for both.
+import { useCallback, useState } from "react";
 import type { Place } from "@quikfly/shared";
 import { useConfig } from "@/components/ConfigProvider";
+import { googleMapOn } from "@/lib/maps";
+import { GoogleCityMap } from "./GoogleCityMap";
 
 export type Pt = { x: number; y: number };
 
@@ -45,12 +48,21 @@ function control(a: Pt, b: Pt): Pt {
   return { x: mx - dy * 0.25, y: my + dx * 0.25 };
 }
 
-export function CityMap({
-  pickup, drop, stops = [], vehicle, vehicleFrom, showRoute, searching, kind = "car",
-}: {
+type MapProps = {
   pickup?: Place | null; drop?: Place | null; stops?: Place[]; vehicle?: Pt | null; vehicleFrom?: Pt | null;
   showRoute?: boolean; searching?: boolean; kind?: "bike" | "car";
-}) {
+};
+
+export function CityMap(props: MapProps) {
+  const config = useConfig();
+  // If Google's script fails to load (offline, blocked key), fall back to the demo map.
+  const [failed, setFailed] = useState(false);
+  const onFail = useCallback(() => setFailed(true), []);
+  if (googleMapOn(config?.settings) && !failed) return <GoogleCityMap {...props} onFail={onFail} />;
+  return <DemoCityMap {...props} />;
+}
+
+function DemoCityMap({ pickup, drop, stops = [], vehicle, vehicleFrom, showRoute, searching, kind = "car" }: MapProps) {
   const PLACES = useConfig()?.places ?? [];
   // The route as one path: a curved leg from each point to the next (pickup → stops → drop).
   const routeD = pickup && drop

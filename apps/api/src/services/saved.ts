@@ -2,8 +2,7 @@
 import { LIMITS, type EmergencyContact, type Gender, type SavedPlace, type SavedPlaceKind, type Traveller } from "@quikfly/shared";
 import { badRequest, notFound } from "../lib/errors";
 import { uid } from "../lib/random";
-import { visible } from "./catalog";
-import { placeById } from "./places";
+import { placeById, placesByIds } from "./places";
 
 async function assertRoom(db: D1Database, table: string, userId: string, max: number, what: string) {
   const row = await db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE user_id = ?`).bind(userId).first<{ n: number }>();
@@ -23,7 +22,7 @@ export async function listPlaces(db: D1Database, userId: string): Promise<SavedP
   const { results } = await db.prepare("SELECT * FROM saved_places WHERE user_id = ? ORDER BY CASE kind WHEN 'home' THEN 0 WHEN 'work' THEN 1 ELSE 2 END, created_at")
     .bind(userId).all<PlaceRow>();
   // Skip places that were hidden or removed from the catalog rather than failing the whole list.
-  const places = new Map((await visible(db, "place")).map((p) => [p.id, p]));
+  const places = await placesByIds(db, results.map((r) => r.place_id));
   return results.flatMap((r) => {
     const place = places.get(r.place_id);
     return place ? [{ id: r.id, kind: r.kind, label: r.label, place }] : [];

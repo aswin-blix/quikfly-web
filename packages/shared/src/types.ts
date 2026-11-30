@@ -221,9 +221,17 @@ export interface Place {
   id: string;
   name: string;
   area: string;
-  /** Position on the demo map (0–100). The real API returns lat/lng instead. */
+  /** Position on the city map (0–100, x east, y south): the service area that fares, dispatch and the demo map use. */
   x: number;
   y: number;
+  /** Real position (docs/maps-plan.md). Google places always have it; catalog places get it from their x/y (toLatLng). */
+  lat?: number;
+  lng?: number;
+  /**
+   * A Google search suggestion, not yet a place: its id is `gq:<Google place id>` and x/y are 0. Pick it with
+   * POST /places/resolve to get the real place (with a `gp_` id) before quoting or saving.
+   */
+  resolve?: true;
   /** "yes": rides to or from here pay Settings.rideAirportFee (shown as its own amount). Missing = no. */
   airport?: "yes" | "no";
 }

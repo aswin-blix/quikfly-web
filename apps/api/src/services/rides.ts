@@ -2,7 +2,7 @@ import { FEATURE_OFF, NO_CAPTAIN, RIDE_MAX_STOPS, liveRideType, type LiveRide, R
 import { badRequest, conflict, notFound } from "../lib/errors";
 import { uid } from "../lib/random";
 import { visible, visibleById } from "./catalog";
-import { placeById } from "./places";
+import { placeById, roadFor } from "./places";
 import { getSettings } from "./settings";
 import { partnerDriverCard, partnerForRide } from "./partner-trips";
 import { passCoversAt } from "./pass";
@@ -34,7 +34,9 @@ export async function quoteRides(
   const at = scheduledFor ? Date.parse(localToIso(scheduledFor)) : Date.now();
   const waive = !!userId && await passCoversAt(db, userId, new Date(at).toISOString());
   const forRider = await ridesFor(db, settings, options.filter((o) => o.service === service), userId);
-  return rideQuotes(forRider, a, b, settings, rideTimeAt(at), stops, waive, rules);
+  // Road km and minutes from Google Maps when it's on (cached, so the booking re-quotes the same km).
+  const road = await roadFor(db, settings, [a, ...stops, b]);
+  return rideQuotes(forRider, a, b, settings, rideTimeAt(at), stops, waive, rules, road);
 }
 
 /** Women-only ride types (B8) are offered only to signed-in women riders, while the feature is on. */

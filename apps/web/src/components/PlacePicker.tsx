@@ -1,10 +1,13 @@
 "use client";
-// A pickup or drop field: search the places, saved ones first. Used by rides and Quick parcels.
+// A pickup or drop field: search the places, saved ones first. Used by rides, Quick parcels and saved places.
+// With Google Maps on (docs/maps-plan.md), Google's suggestions follow the catalog's; picking one resolves it to a place.
 import { useEffect, useRef, useState } from "react";
-import { Clock } from "lucide-react";
-import type { Place, SavedPlace } from "@quikfly/shared";
+import { Clock, MapPin } from "lucide-react";
+import { MAPS, type Place, type SavedPlace } from "@quikfly/shared";
 import { api } from "@/lib/api";
-import { PLACE_ICON } from "./account/PlacesSection";
+import { useSettings } from "@/components/ConfigProvider";
+import { PLACE_SEARCH_DEBOUNCE_MS, googleSearchOn, newSearchSession } from "@/lib/maps";
+import { PLACE_ICON } from "./PlaceIcons";
 
 export function PlacePicker({
   icon, placeholder, value, onChange, exclude, autoFocus, saved = [], id, label,
@@ -13,12 +16,38 @@ export function PlacePicker({
   const [open, setOpen] = useState(false);
   const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [results, setResults] = useState<Place[]>([]);
+  const [err, setErr] = useState("");
+  const google = googleSearchOn(useSettings());
+  // One Google session per search: typing plus the pick are billed as one. A new one starts after each pick.
+  const session = useRef("");
   useEffect(() => setQ(value?.name ?? ""), [value]);
   const browsing = q === "" || q === value?.name;
   useEffect(() => {
     if (!open) return;
-    api.places.search(browsing ? "" : q).then((r) => setResults(r.filter((p) => p.id !== exclude)));
-  }, [q, open, exclude, browsing]);
+    let live = true;
+    const term = browsing ? "" : q;
+    if (google && term && !session.current) session.current = newSearchSession();
+    const t = setTimeout(() => {
+      api.places.search(term, google ? { google: true, session: session.current || undefined } : undefined)
+        .then((r) => { if (live) setResults(r.filter((p) => p.id !== exclude)); })
+        .catch(() => { if (live) setResults([]); });
+    }, term && google ? PLACE_SEARCH_DEBOUNCE_MS : 0);
+    return () => { live = false; clearTimeout(t); };
+  }, [q, open, exclude, browsing, google]);
+
+  const pick = async (p: Place) => {
+    setOpen(false);
+    setErr("");
+    if (!p.resolve) return onChange(p);
+    try {
+      const place = await api.places.resolve(p.id.slice(MAPS.suggestionPrefix.length), session.current || undefined);
+      session.current = "";
+      onChange(place);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "We couldn't load that place.");
+    }
+  };
+  const fromGoogle = results.some((p) => p.resolve);
   // Before the rider types, saved places come first.
   const savedHere = browsing ? saved.filter((s) => s.place.id !== exclude) : [];
 
@@ -47,14 +76,16 @@ export function PlacePicker({
             );
           })}
           {results.map((p) => (
-            <button key={p.id} type="button" onMouseDown={() => { onChange(p); setOpen(false); }} onClick={() => { onChange(p); setOpen(false); }}
+            <button key={p.id} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(p)}
               className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-fg/5 text-left">
-              <Clock size={14} className="text-subtle" />
-              <span><span className="block text-sm">{p.name}</span><span className="block text-xs text-subtle">{p.area}, Chennai</span></span>
+              {p.resolve ? <MapPin size={14} className="text-subtle" /> : <Clock size={14} className="text-subtle" />}
+              <span><span className="block text-sm">{p.name}</span><span className="block text-xs text-subtle">{p.area ? `${p.area}, Chennai` : "Chennai"}</span></span>
             </button>
           ))}
+          {fromGoogle && <p className="px-3 py-1.5 text-[11px] text-subtle text-right border-t border-line">Powered by Google</p>}
         </div>
       )}
+      {err && <p role="alert" className="mt-1 text-xs text-danger">{err}</p>}
     </div>
   );
 }

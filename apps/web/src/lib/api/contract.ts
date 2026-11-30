@@ -1,5 +1,5 @@
 import type {
-  AppConfig, AuthResult, Booking, Bus, CouponCheck, EmergencyContact, FareQuote, Gender, NewBooking, PaymentMethod, Place, PriceQuote,
+  AppConfig, AuthResult, Booking, RoadRoute, Bus, CouponCheck, EmergencyContact, FareQuote, Gender, NewBooking, PaymentMethod, Place, PriceQuote,
   ProfileUpdate, QuoteRequest, RentalCar, Ride, LiveRide, SavedPlace, SavedPlaceKind, Seat, SharedRide, TourPackage, Traveller, TravelVehicle, User,
   WalletTransaction, AppNotification, CreditSummary, DataExport,
 } from "@quikfly/shared";
@@ -82,8 +82,12 @@ export interface QuikflyApi {
     remove(id: string): Promise<EmergencyContact[]>;
   };
   places: {
-    /** GET /places?q= */
-    search(q: string): Promise<Place[]>;
+    /** GET /places?q= ; `google` adds Google suggestions (`resolve: true`) when Google Maps is on; `session` = the search's UUID. */
+    search(q: string, opts?: { google?: boolean; session?: string }): Promise<Place[]>;
+    /** POST /places/resolve: a picked Google suggestion (its id without "gq:") as a place every flow accepts. */
+    resolve(googleId: string, session?: string): Promise<Place>;
+    /** GET /places/route?ids= : the road through these places, or null while Google Maps is off. */
+    route(ids: string[]): Promise<RoadRoute | null>;
   };
   rides: {
     /** POST /rides/quote; `scheduledFor` ("YYYY-MM-DDTHH:mm", India) prices a ride booked ahead. */
