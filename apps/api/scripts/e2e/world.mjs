@@ -44,7 +44,7 @@ const upload = (path, token) => fetch(BASE + path, { method: "PUT", headers: { "
 const signIn = async (phone, name) => {
   const { token } = await must(`sign in ${phone}`, "POST", "/auth/verify", { phone, otp: P.otp });
   const me = await must("me", "GET", "/auth/me", null, token);
-  if (!me.name) await must("name", "PATCH", "/me", { name }, token);
+  if (me.name !== name) await must("name", "PATCH", "/me", { name }, token);
   return token;
 };
 
@@ -57,6 +57,8 @@ const T = (await must("staff login", "POST", "/admin/auth/login", { email: P.sta
 // Switches the scenarios need; simulated captains off so an offer waits for the real one.
 await must("settings", "PATCH", "/admin/settings", {
   featureLiveDrivers: true, liveRideBike: true, liveRideAuto: true, liveRideCab: true, rideSimulateDrivers: false, serviceParcel: true,
+  // The longest offer window: without push (the Simulator has none) Captain sees an offer only at its next heartbeat.
+  driverOfferSeconds: 60,
 }, T);
 
 // Partner: an application with a car, reviewed and live.
