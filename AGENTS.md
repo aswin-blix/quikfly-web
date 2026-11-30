@@ -13,13 +13,15 @@ Read this file first. Then read:
 - [docs/family-profiles-plan.md](docs/family-profiles-plan.md): Phase 5 #12 (family payer with a monthly limit and shared rides, monthly GST statements) and the chauffeur toll follow-up: settled design, not started.
 - [docs/driver-app-plan.md](docs/driver-app-plan.md): QuikFly Captain, the driver app that replaces the simulated ride (a third Flutter flavor, live dispatch behind `featureLiveDrivers`): the owner's decisions, design and eight steps. Approved 2026-11-27; step 1 (API foundation, `/driver`, migration `0033`) is built, step 2 (dispatch and the trip) is next.
 - [docs/maps-plan.md](docs/maps-plan.md): Google Maps (owner's decision 2026-11-30, Google only): place search, road-distance fares and real maps behind `featureGoogleMaps` (off). Built on branch `maps-google`; waits for the owner's keys.
+- [docs/cloudflare-move-plan.md](docs/cloudflare-move-plan.md): moving every Cloudflare resource from the developer's personal account to the client's (owner's request 2026-11-30): what moves, the forwarder for the old API address, freeze and nameserver steps, rollback. Planned; waits for the client account.
 - [docs/ios-app-plan.md](docs/ios-app-plan.md): iPhone builds of both apps: free 7-day installs from the Mac now, notifications and TestFlight after sign-off. Step 1 in progress (project and flavors done, Simulator checked).
 - [apps/api/README.md](apps/api/README.md): endpoint list. [apps/web/README.md](apps/web/README.md): pages, theming, navigation. [apps/admin/README.md](apps/admin/README.md): admin panel structure and rules.
 
 ## Map
 
 ```
-workers/          canonical-redirect.mjs: the website's and admin's only Worker code (old workers.dev address → 301 to quikfly.in)
+workers/          canonical-redirect.mjs: the website's and admin's only Worker code (old workers.dev address → 301 to quikfly.in);
+                  api-forwarder.mjs: the old API address, kept in the personal account, forwarding to the client's (cloudflare-move-plan)
 apps/web/         Next.js 16 static export (App Router). Screens never call fetch() and never import catalog seed data:
                   useConfig()/useSettings() (components/ConfigProvider.tsx) and components/catalog-hooks.ts give them API data.
   src/app/        thin route files (metadata + one screen)

@@ -1,0 +1,17 @@
+// Deployed ONLY to the developer's personal account, over the old API Worker (same name keeps the old address):
+//   CLOUDFLARE_ACCOUNT_ID=<personal account id> npx wrangler deploy -c workers/api-forwarder.jsonc
+// See docs/cloudflare-move-plan.md. Never deploy it to the client's account.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "quikfly-api",
+  "main": "api-forwarder.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  // No cron here: only the client's API runs the minute job.
+  "triggers": { "crons": [] },
+  "vars": {
+    // The client account's workers.dev address, not api.quikfly.in (that would loop back here until DNS moves).
+    "TARGET_ORIGIN": "https://quikfly-api.CLIENT-SUBDOMAIN.workers.dev",
+    "MAINTENANCE": "0"
+  }
+}
