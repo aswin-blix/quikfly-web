@@ -12,9 +12,10 @@ import '../widgets/ui.dart';
 import 'captain_state.dart';
 import 'offer_card.dart';
 
-/// Opens Google Maps (or any maps app) with directions to a place on the demo map. A link: no paid maps.
+/// Opens Google Maps (or any maps app) with directions to a place: its real position when it has one (a Google
+/// place), otherwise its point on the city map. A link, so it costs nothing (no Navigation SDK).
 Future<void> openDirections(Place p) async {
-  final at = CityGeo.toLatLng(p.x, p.y);
+  final at = p.latLng;
   final uri = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=${at.lat.toStringAsFixed(5)},${at.lng.toStringAsFixed(5)}');
   await launchUrl(uri, mode: LaunchMode.externalApplication);
 }

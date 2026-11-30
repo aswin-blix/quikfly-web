@@ -123,6 +123,7 @@ src/
 
 Set `NEXT_PUBLIC_API_URL` (see `.env.example`) to switch to the real API in `apps/api`; no screen changes are needed. The endpoint list is in [apps/api/README.md](../api/README.md).
 
+- Google Maps (docs/maps-plan.md): with `featureGoogleMaps` on, `PlacePicker` adds Google suggestions and resolves a pick (`api.places.resolve`), and `CityMap` renders `GoogleCityMap` when the build has `NEXT_PUBLIC_GOOGLE_MAPS_KEY` (falling back to the demo map if Google's script fails). Map helpers and limits: `src/lib/maps.ts`.
 - While the API uses a fixed login code, set `NEXT_PUBLIC_DEMO_OTP` to the same value to show the hint in the header and login form.
 - Bookings load only when someone is signed in. Signing out calls `POST /auth/logout`, and any `401` from the API signs the visitor out (`UNAUTHORIZED_EVENT` in `src/lib/api/http.ts`).
 - Responses may be bare JSON or wrapped in `{ "data": ... }`. Both work.

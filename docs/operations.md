@@ -85,6 +85,36 @@ Partner document photos (profile, RC, insurance) and self-drive rental checklist
 
 Photos are only served to the partner who uploaded them and to staff with `vendors.review`, never cached.
 
+## Google Maps
+
+Owner's decision 2026-11-30; design and costs in [maps-plan.md](maps-plan.md). Everything stays on the demo map until all of this is done and `featureGoogleMaps` is turned on in admin → Settings → Features.
+
+**Owner setup (Google Cloud console, once):**
+
+1. Create a project (e.g. `quikfly-maps`) and link a billing account (a card is needed even inside the free calls).
+2. Enable four APIs: **Places API (New)**, **Routes API**, **Maps JavaScript API** and **Maps SDK for Android**.
+3. Create three API keys (Credentials → Create credentials → API key) and restrict each one:
+
+   | Key | Application restriction | API restriction |
+   |---|---|---|
+   | Server | None (Workers have no fixed IP) | Places API (New), Routes API |
+   | Browser | Websites: `https://quikfly.in/*`, `https://www.quikfly.in/*`, `http://localhost:3000/*` | Maps JavaScript API |
+   | Android | Android apps: `com.quikfly.app` and `com.quikfly.captain`, each with the release certificate's SHA-1 (and the debug SHA-1 for local builds) | Maps SDK for Android |
+
+4. Quotas (APIs & Services → each API → Quotas): Place Details 300/day, Routes 500/day, Maps JavaScript 1,000 loads/day.
+5. Budget alert (Billing → Budgets & alerts): ₹1,000 a month, emails at 50%, 90% and 100%.
+6. Optional: Map management → create a map ID (vector, JavaScript) for the website; it goes in `NEXT_PUBLIC_GOOGLE_MAP_ID`.
+
+**Turning it on:**
+
+- API: `cd apps/api && npx wrangler secret put GOOGLE_MAPS_SERVER_KEY` (paste the server key; no redeploy needed). Apply migration `0037_geo.sql` with the deploy (`npm run db:migrate:remote` per the deploy steps).
+- Website: add `NEXT_PUBLIC_GOOGLE_MAPS_KEY=<browser key>` to `apps/web/.env.production` (a public value: it's restricted by referrer) and redeploy.
+- Apps: build with `--dart-define=GOOGLE_MAPS_KEY=<android key>` (customer and Captain).
+- Admin → Settings → Features → **Google Maps** on. Before doing that in production, name Google Maps in the privacy notice and bump its version ([maps-plan.md](maps-plan.md#privacy)).
+- To turn it off: switch the setting off (instant), or `npx wrangler secret delete GOOGLE_MAPS_SERVER_KEY`.
+
+**Local testing without a Google account:** start the API with `--var GOOGLE_MAPS_SERVER_KEY:test --var GOOGLE_MAPS_API_BASE:http://127.0.0.1:<port>` and point it at a small fake server that answers `/v1/places:autocomplete`, `/v1/places/<id>` and `/directions/v2:computeRoutes`. `GOOGLE_MAPS_API_BASE` must never be set in production.
+
 ## Android app (apps/mobile)
 
 - Two apps from one project: the customer app (default flavor) and **QuikFly Partner** (`--flavor partner -t lib/main_partner.dart`, package `com.quikfly.partner`). Release APK names now include the flavor (`app-arm64-v8a-customer-release.apk`); copy them to the same stable asset names as before.

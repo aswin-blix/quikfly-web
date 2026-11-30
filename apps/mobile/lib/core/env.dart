@@ -17,3 +17,7 @@ const webUrl = String.fromEnvironment(
   'WEB_URL',
   defaultValue: 'https://quikfly.in',
 );
+
+/// Google Maps key for the Maps SDK for Android (docs/maps-plan.md), from `--dart-define=GOOGLE_MAPS_KEY=…`. The same
+/// value goes into the Android manifest (android/app/build.gradle.kts reads the dart-defines). Empty = the demo map.
+const googleMapsKey = String.fromEnvironment('GOOGLE_MAPS_KEY');

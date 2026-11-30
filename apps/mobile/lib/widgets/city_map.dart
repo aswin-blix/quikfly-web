@@ -1,11 +1,18 @@
 // Stylised demo map of Chennai, drawn in code (no paid maps, decision 2026-11-16).
 // A port of apps/web/src/components/CityMap.tsx: same 0–100 coordinate space, same roads,
 // rivers and pins, so a place sits in the same spot on the website and the app.
-// Swap for a real map SDK after sign-off; the inputs (pickup, drop, vehicle) stay the same.
+// With Google Maps on (docs/maps-plan.md) CityMap shows GoogleCityMap instead, with the same inputs.
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/models.dart';
+import '../core/env.dart';
+import '../state/providers.dart';
 import '../theme/tokens.dart';
+import 'google_city_map.dart';
+
+/// The map is Google's (docs/maps-plan.md): this build has a maps key and the owner's switch is on.
+bool googleMapOn(WidgetRef ref) => googleMapsKey.isNotEmpty && (ref.watch(configProvider).value?.settings.featureGoogleMaps ?? false);
 
 typedef Pt = Offset;
 
@@ -51,7 +58,7 @@ Pt vehiclePosition(RidePhase phase, Pt pickup, Pt drop, double t, [List<Pt> stop
 
 Pt placePt(Place p) => Offset(p.x, p.y);
 
-class CityMap extends StatefulWidget {
+class CityMap extends ConsumerStatefulWidget {
   const CityMap({
     super.key,
     required this.places,
@@ -71,10 +78,10 @@ class CityMap extends StatefulWidget {
   final bool showRoute, searching, bike;
 
   @override
-  State<CityMap> createState() => _CityMapState();
+  ConsumerState<CityMap> createState() => _CityMapState();
 }
 
-class _CityMapState extends State<CityMap> with SingleTickerProviderStateMixin {
+class _CityMapState extends ConsumerState<CityMap> with SingleTickerProviderStateMixin {
   late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
 
   @override
@@ -98,6 +105,10 @@ class _CityMapState extends State<CityMap> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    final w = widget;
+    if (googleMapOn(ref)) {
+      return GoogleCityMap(pickup: w.pickup, drop: w.drop, stops: w.stops, vehicle: w.vehicle, vehicleFrom: w.vehicleFrom, showRoute: w.showRoute, bike: w.bike);
+    }
     final c = context.qf;
     return ClipRRect(
       borderRadius: BorderRadius.circular(Brand.radiusPanel),

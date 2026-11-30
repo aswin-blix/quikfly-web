@@ -69,7 +69,15 @@ void main() {
     final ahead = DateTime.now().toUtc().add(const Duration(days: 2, minutes: 330)).toIso8601String().substring(0, 16);
     expect(await api.rideQuotes(ServiceKey.car, a.id, b.id, scheduledFor: ahead), isNotEmpty);
     // Through a stop: the trip gets longer.
-    final stop = (await api.places('')).firstWhere((p) => p.id != a.id && p.id != b.id);
+    final searched = await api.places('');
+    final stop = searched.firstWhere((p) => p.id != a.id && p.id != b.id);
+    // Google Maps (docs/maps-plan.md): places carry a real position; with the switch off, google=1 adds nothing to resolve.
+    expect(searched.first.lat, isNotNull);
+    expect(searched.first.latLng.lat, closeTo(searched.first.lat!, 1e-9));
+    if (!config.settings.featureGoogleMaps) {
+      expect((await api.places('airport', google: true, session: 'contract-test')).any((p) => p.resolve), isFalse);
+      expect(await api.placeRoute([a.id, b.id]), isNull);
+    }
     final via = await api.rideQuotes(ServiceKey.car, a.id, b.id, stopIds: [stop.id]);
     expect(via.first.durationMin, greaterThan(quotes.first.durationMin));
     final ride = await api.bookRide(quotes.first.option.id, a.id, b.id, PaymentMethod.cash);

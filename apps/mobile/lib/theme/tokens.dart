@@ -153,3 +153,18 @@ class QfColors extends ThemeExtension<QfColors> {
 extension QfThemeX on BuildContext {
   QfColors get qf => Theme.of(this).extension<QfColors>()!;
 }
+
+/// Google map styles (docs/maps-plan.md): the light map is Google's own; the dark one uses the dark palette above.
+abstract final class MapStyles {
+  static const dark = '''[
+  {"elementType":"geometry","stylers":[{"color":"#0b0c10"}]},
+  {"elementType":"labels.text.fill","stylers":[{"color":"#8a8a96"}]},
+  {"elementType":"labels.text.stroke","stylers":[{"color":"#07070a"}]},
+  {"featureType":"road","elementType":"geometry","stylers":[{"color":"#22232b"}]},
+  {"featureType":"road.highway","elementType":"geometry","stylers":[{"color":"#3a3220"}]},
+  {"featureType":"water","elementType":"geometry","stylers":[{"color":"#0c1a24"}]},
+  {"featureType":"poi.park","elementType":"geometry","stylers":[{"color":"#0f1a12"}]},
+  {"featureType":"poi","elementType":"labels.icon","stylers":[{"visibility":"off"}]},
+  {"featureType":"transit","stylers":[{"visibility":"off"}]}
+]''';
+}

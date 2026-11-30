@@ -26,6 +26,10 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Google Maps (docs/maps-plan.md): from dart-define GOOGLE_MAPS_KEY via build.gradle.kts; empty = demo map only. -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${googleMapsKey}" />
         <!-- Phone notifications (Firebase): the status-bar icon, its accent and the channel MainActivity creates. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
