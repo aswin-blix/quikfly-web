@@ -134,6 +134,17 @@ class PartnerActor {
   Future<void> assignCaptain(String? vehicleId) async => api.call('POST', '/vendor/drivers/${(await captain())['id']}/assign', {'vehicleId': vehicleId});
 }
 
+/// A counter login for one operator and one city, made by the world's owner (POST /admin/team, role `counter`), as an
+/// owner sets up a real counter. A new account each run: the password is shown only once.
+Future<ApiActor> counterStaff(ApiActor owner, {required String operatorId, required String city}) async {
+  final email = 'e2e-counter-${city.toLowerCase()}-${DateTime.now().microsecondsSinceEpoch}@quikfly.test';
+  final made = await owner.call('POST', '/admin/team', {
+    'email': email, 'name': 'E2E Counter $city', 'role': 'counter', 'counter': {'operatorId': operatorId, 'city': city.toLowerCase()},
+  }) as Map<String, dynamic>;
+  final r = await ApiActor.request('POST', '/admin/auth/login', body: {'email': email, 'password': made['password']});
+  return ApiActor._(r['token'] as String);
+}
+
 /// The world's captain on the admin Captains page (GET /admin/captains).
 Future<Map<String, dynamic>> adminCaptain(ApiActor staff) async {
   final caps = ((await staff.call('GET', '/admin/captains') as Map<String, dynamic>)['captains'] as List).cast<Map<String, dynamic>>();
