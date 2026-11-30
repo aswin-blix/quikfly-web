@@ -71,7 +71,8 @@ class RangeBar extends ConsumerWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.date_range, size: 18, color: c.accent),
           const SizedBox(width: 6),
-          Text('${label(r.start)} – ${label(r.end)}', style: TextStyle(color: c.fgMuted)),
+          // Beside the revenue figures a phone has room for about 200 px: wrap rather than overflow.
+          Flexible(child: Text('${label(r.start)} – ${label(r.end)}', style: TextStyle(color: c.fgMuted))),
           Icon(Icons.expand_more, size: 18, color: c.fgMuted),
         ]),
       ),

@@ -38,7 +38,7 @@ Production is never touched: the world, the switches and every test run only aga
 | S1 | Live ride: offer → accept → arrived → PIN → complete | **Captain** | rider books and pays | ✅ 2026-11-30 (`captain_live_ride_test.dart`, about 1 min) |
 | S2 | Live ride, the rider's view: searching → captain coming → on trip → done, receipt | **QuikFly** (customer app) | captain accepts, arrives, starts with the PIN, completes | ✅ 2026-11-30 (`ride_live_rider_test.dart`, about 50 s) |
 | S3 | Partner onboarding: register, documents, staff send a section back, fix, approval, joining fee, agreement, live | **Partner** app, then **admin** | staff decisions / partner steps | ⬜ |
-| S4 | Captain readiness: staff assign the driver, Captain signs in, notice, goes online; admin Captains page shows them online; Partner fleet shows "on a ride" | **Captain**, **admin**, **Partner** | the ride | ⬜ |
+| S4 | Captain readiness: the partner takes the captain off the vehicle → Captain says why and won't go online (admin shows the same reason); put back → online; admin and Partner see them online. Partner assigns the driver on screen; its Drivers tab follows Online → On a ride → Online → offline, and Trips lists the ride | **Captain** (S4a), **Partner** (S4b); admin through its API (its page with Playwright in step 5) | the partner / the captain and a rider | ✅ 2026-11-30 (`captain_readiness_test.dart` 33 s, `partner_captain_status_test.dart` 43 s) |
 | S5 | Quick parcel: book on the website, captain picks up and delivers with the code, tracking updates | **website** | captain | ⬜ |
 | S6 | Bus parcel: book in the app, counter staff move it in admin, the app's tracking and notifications follow | **QuikFly**, **admin** (counter login) | the other side | ⬜ |
 | S7 | Support and SOS: ticket and SOS from the app, staff reply and close in admin, the reply reaches the right inbox only (not Partner/Captain) | **QuikFly**, **admin** | the other side | ⬜ |
@@ -53,7 +53,7 @@ Order: S1, S2 (the switch the owner turns on next is `featureLiveDrivers`), S4, 
 1. ✅ Baseline (table above).
 2. ✅ `world.mjs`, `integration_test` (dev dependency), helpers in `integration_test/support/world.dart`, and the runner `apps/mobile/tool/e2e.sh`. Captain uses a demo location (no GPS on the Simulator).
 3. ✅ S1 (and finding 1 fixed) and S2: the customer app's screens during a live ride, with the captain played through `/driver` (`CaptainActor` in `integration_test/support/world.dart`: notice, online at a demo location, pings like the app so dispatch counts it reachable).
-4. ⬜ S4 and S3 (**next**).
+4. 🔄 S4 ✅ (finding 2 fixed); **S3 next**.
 5. ⬜ S5–S9 (website and admin with Playwright).
 6. ⬜ One command to run everything (`npm run e2e`), the results here, and every break found fixed in its own PR.
 
@@ -76,3 +76,4 @@ The test's file name says which app it drives (`captain_…`, `partner_…`, any
    - raise `driverOfferSeconds` to 25–30 s (Admin → Settings, no release; riders wait a little longer when a captain doesn't answer);
    - or lower `pingIdleSeconds` to about 5 s (needs an app release; about 3× the requests per online captain against the free plan's 100,000 a day);
    - or both, moderately: 25 s offers and 8 s heartbeats.
+2. ✅ **Fixed 2026-11-30 (ships with the next app release): the Partner home's date range overflowed on a phone** (S4b). Beside the revenue figures the range label ("Mon, 1 Nov – Mon, 30 Nov" and two icons) had about 198 px and ran 21–23 px past the edge (Flutter's yellow-and-black overflow stripe). It now wraps (`RangeBar`, `lib/partner/money_screens.dart`).
