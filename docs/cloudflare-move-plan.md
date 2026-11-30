@@ -33,7 +33,7 @@ Unaffected: GitHub Releases (the APKs), Firebase projects, Google Maps keys (the
 
 ## Steps
 
-1. ⬜ **Client account ready** (owner, above). Record the client account id and workers.dev subdomain here.
+1. 🔄 **Client account ready** (owner, above). 2026-11-30: account created, the developer invited and accepted. **On hold:** R2 waits for the client's card (owner, later). The developer needs to run `npx wrangler login` again so the login sees the new account. Still to record here: the client account id and workers.dev subdomain.
 2. ⬜ **Code (one PR):**
    - `account_id` (the client's) in the three `wrangler.jsonc`. With two accounts on one login, wrangler must be told which, and the default must be the client's from now on.
    - The new `database_id`.
