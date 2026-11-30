@@ -65,13 +65,13 @@ apps/mobile/tool/e2e.sh captain_live_ride         # builds or reuses the world, 
 apps/mobile/tool/e2e.sh                           # every test; SIM=<udid> picks the Simulator
 ```
 
-The test's file name says which app it drives (`captain_…`, `partner_…`, anything else = the customer app). The world sets `driverOfferSeconds` to 60 locally (see finding 1).
+The test's file name says which app it drives (`captain_…`, `partner_…`, anything else = the customer app). The world uses production's offer timing (15 s to answer, 20 s to reach the phone) and saves the settings it changes; `tool/e2e.sh` puts them back after the run (`world.mjs --reset`).
 
 **The phone:** the owner's Android phone holds the released apps, signed in to production. A test build has the same package names with a different signing key, so installing one would remove them. A real-device pass needs separate test package names first (for example `com.quikfly.app.e2e`), so test builds sit beside the released ones. That's planned for after S1–S9 on the Simulator.
 
 ## Findings
 
-1. **Offers can be missed without push** (S1, 2026-11-30; owner's decision). An offer is open for `driverOfferSeconds` (production: **15 s**) from booking. Captain is woken at once by push, but without push (no Firebase file in the build, notifications refused, iPhone builds today) it sees an offer only at its next heartbeat, every `pingIdleSeconds` = **15 s** while waiting. Measured: booked 16:46:20, offer first seen 16:46:35. At production's values a captain without push sees an offer with 0 s left, or never. Options:
+1. ✅ **Fixed 2026-11-30 (branch `fix/offer-delivery`): the time to answer now starts when the offer shows, with a separate time to reach the phone; see [driver-app-plan.md → Offer delivery](driver-app-plan.md#offer-delivery-2026-11-30).** S1 now runs with production's 15 s and passes: the offer showed 5 s after booking. Original finding: **offers can be missed without push** (S1, 2026-11-30). An offer is open for `driverOfferSeconds` (production: **15 s**) from booking. Captain is woken at once by push, but without push (no Firebase file in the build, notifications refused, iPhone builds today) it sees an offer only at its next heartbeat, every `pingIdleSeconds` = **15 s** while waiting. Measured: booked 16:46:20, offer first seen 16:46:35. At production's values a captain without push sees an offer with 0 s left, or never. Options:
    - raise `driverOfferSeconds` to 25–30 s (Admin → Settings, no release; riders wait a little longer when a captain doesn't answer);
    - or lower `pingIdleSeconds` to about 5 s (needs an app release; about 3× the requests per online captain against the free plan's 100,000 a day);
    - or both, moderately: 25 s offers and 8 s heartbeats.
