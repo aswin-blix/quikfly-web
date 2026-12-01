@@ -258,7 +258,7 @@ Now an offer has two clocks:
 
 **Who gets offers:** online captains heard from within `DRIVER_RULES.reachableSeconds` (30 s), or with QuikFly Captain registered for push (`push_devices.app = 'captain'`), which wakes the phone at once. Captains silent longer are still "online" for staff until `driverStaleSeconds`, but aren't offered rides.
 
-**The heartbeat** while waiting is 15 s when the phone's push is on, and `pingIdleNoPushSeconds` (5 s) otherwise (Captain reads `PushStatus`). That's inside the captains' notice's "about every 5 to 15 seconds", so the notice is unchanged. Older Captain builds (0.1.21) keep the 15 s heartbeat. The reach clock still protects them: they get the full 15 s to answer, and an offer only passes on unseen if it takes over 20 s to reach them.
+**The heartbeat** while waiting is 15 s when the phone's push is on, and `pingIdleNoPushSeconds` (5 s) otherwise (Captain reads `PushStatus`). That's inside the captains' notice's "about every 5 to 15 seconds", so the notice is unchanged. Captain 0.1.22 (published 2026-12-01) is the first build with it; older Captain builds (0.1.21) keep the 15 s heartbeat. The reach clock still protects them: they get the full 15 s to answer, and an offer only passes on unseen if it takes over 20 s to reach them.
 
 Measured on the Simulator (no push), with production's values: booked → offer on screen in 5 s (before: 15 s) → accepted 1 s later. Migration `0038_offer_seen.sql`.
 
