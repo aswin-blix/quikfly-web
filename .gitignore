@@ -19,3 +19,12 @@ dist
 e2e/test-results
 e2e/playwright-report
 .playwright-mcp
+
+# Architecture diagram (docs/architecture.md): only the JSON source and the SVG are kept
+docs/diagrams/*.html
+docs/diagrams/*.finalize.json
+docs/diagrams/*.finalize-summary.json
+docs/diagrams/*.browser-check.json
+docs/diagrams/*.delivery.json
+docs/diagrams/*.visual-check.*
+docs/diagrams/review-*/
