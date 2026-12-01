@@ -274,19 +274,7 @@ class _HomeState extends ConsumerState<_Home> {
         children: [
           // The captains' privacy notice, agreed once before going online (notice_screen.dart).
           if (!p.noticeAgreed) ...[_NoticeCard(), const SizedBox(height: 12)],
-          if (p.blocker != null && p.blocker != captainNoticeNeeded) ...[
-            ErrorBox(p.blocker!, onRetry: () => ref.invalidate(captainLookupProvider)),
-            // An owner-driver sorts their own vehicle here (a fleet driver's owner does it in QuikFly Partner).
-            if (p.self && p.regNumber == null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: GoldButton(label: 'Choose your vehicle', icon: Icons.two_wheeler, onPressed: () async {
-                  await context.push('/driver/${p.driverId}');
-                  ref.invalidate(captainLookupProvider);
-                }),
-              ),
-            const SizedBox(height: 12),
-          ],
+          if (p.blocker != null && p.blocker != captainNoticeNeeded) ...[_BlockerCard(profile: p), const SizedBox(height: 12)],
           if (s?.ride != null) ...[RidePanel(s!.ride!, key: ValueKey(s.ride!.trip.rideId)), const SizedBox(height: 12)]
           else if (s?.offer != null) ...[OfferCard(s!.offer!, key: ValueKey(s.offer!.trip.rideId)), const SizedBox(height: 12)],
           _DutyCard(profile: p, live: live, places: places, start: _start ?? _nearest(places, pos), onStart: (pl) => setState(() => _start = pl)),
@@ -465,6 +453,72 @@ class _Today extends ConsumerWidget {
 }
 
 /// Before a captain's first time online: how QuikFly Captain uses their location, and "Read and agree".
+/// Why the captain can't go online yet (captainBlocker's words). Not an error: someone has to act (the owner puts
+/// them on a bike, auto or car, a licence gets approved), so "Check again" asks the API once more, shows that it's
+/// asking, and says so when nothing has changed. An owner-driver with no vehicle picks one here.
+class _BlockerCard extends ConsumerStatefulWidget {
+  const _BlockerCard({required this.profile});
+  final CaptainProfile profile;
+
+  @override
+  ConsumerState<_BlockerCard> createState() => _BlockerCardState();
+}
+
+class _BlockerCardState extends ConsumerState<_BlockerCard> {
+  bool _checking = false;
+  String? _checked;
+
+  Future<void> _checkAgain() async {
+    final before = widget.profile.blocker;
+    setState(() { _checking = true; _checked = null; });
+    try {
+      final now = (await ref.refresh(captainLookupProvider.future))?.captain?.blocker;
+      // A changed answer redraws the screen with it; the same one gets a word, or the tap looks like nothing.
+      if (mounted && now == before) setState(() => _checked = 'Checked just now: nothing has changed yet.');
+    } catch (e) {
+      if (mounted) setState(() => _checked = errorText(e));
+    } finally {
+      if (mounted) setState(() => _checking = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.qf;
+    final p = widget.profile;
+    return Panel(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.info_outline, color: c.warning),
+          const SizedBox(width: 8),
+          Expanded(child: Text("You can't go online yet", style: Theme.of(context).textTheme.titleMedium)),
+        ]),
+        const SizedBox(height: 8),
+        Text(p.blocker!, style: TextStyle(color: c.fgSoft, height: 1.4)),
+        // An owner-driver sorts their own vehicle here (a fleet driver's owner does it in QuikFly Partner).
+        if (p.self && p.regNumber == null) ...[
+          const SizedBox(height: 12),
+          GoldButton(label: 'Choose your vehicle', icon: Icons.two_wheeler, onPressed: () async {
+            await context.push('/driver/${p.driverId}');
+            ref.invalidate(captainLookupProvider);
+          }),
+        ],
+        const SizedBox(height: 4),
+        Row(children: [
+          TextButton.icon(
+            onPressed: _checking ? null : _checkAgain,
+            icon: _checking
+                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.refresh, size: 18),
+            label: Text(_checking ? 'Checking…' : 'Check again'),
+          ),
+        ]),
+        if (_checked != null) Semantics(liveRegion: true, child: Text(_checked!, style: TextStyle(color: c.fgSoft, fontSize: 13))),
+      ]),
+    );
+  }
+}
+
 class _NoticeCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
