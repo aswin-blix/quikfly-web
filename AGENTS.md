@@ -68,6 +68,7 @@ npm run build               # API dry-run bundle + website export + admin export
 npm run smoke               # API end-to-end tests against the local API (node apps/api/scripts/smoke.mjs <baseUrl> for others)
 npm run smoke:admin         # admin endpoints against the local API; creates its own test admins
 npm run check:push          # each notification kind is pushed only to its own app (local D1)
+npm run e2e                 # interconnect tests (docs/interconnect-test-plan.md): apps on the iOS Simulator (e2e:app), then website + admin in Playwright (e2e:web); local API only
 npm run deploy              # production; read docs/operations.md first
 cd apps/mobile && flutter analyze && flutter test --dart-define=API_URL=http://127.0.0.1:8787/v1   # app checks
 ```
