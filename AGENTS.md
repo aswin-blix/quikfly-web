@@ -5,6 +5,7 @@ QuikFly is an Indian travel super app: bike taxi, cab, bus tickets, holiday pack
 Read this file first. Then read:
 - [docs/roadmap.md](docs/roadmap.md): status and the in-progress checklist. **Start here when continuing work.**
 - [docs/decisions.md](docs/decisions.md): why things are built this way. Don't reverse a decision without asking the owner.
+- [docs/architecture.md](docs/architecture.md): the one-page system diagram (source `docs/diagrams/quikfly-architecture.json`, every box cites its files) and how to rebuild it.
 - [docs/operations.md](docs/operations.md): environments, deploying, testing, troubleshooting.
 - [docs/demo-script.md](docs/demo-script.md): the client demo, step by step (Phase 4).
 - [docs/privacy.md](docs/privacy.md): DPDP privacy: notice, consent, export, erasure, and the data-breach plan.
@@ -87,6 +88,7 @@ cd apps/mobile && flutter analyze && flutter test --dart-define=API_URL=http://1
 9. **Routing:** screens use only `Link`, `useNav`, `usePath` and `useQuery` from `src/lib/nav.tsx`, never `next/navigation`, so the single-file SPA build keeps working. New pages need a file in `src/app/` **and** an entry in `src/spa/SpaApp.tsx`.
 10. **Git:** branch from `main`, open a PR, never push to `main`. Merge with **rebase and merge** (`gh pr merge <n> --rebase`; the owner's rule since 2026-11-23). Commit messages say what changed and why.
 11. **Docs are part of the change.** Update `docs/roadmap.md` (tick items, add new ones), the READMEs, and `docs/decisions.md` for any new trade-off.
+12. **The architecture diagram stays true.** Any change to a service, store, boundary or call path (a new Worker, binding, outside service, client, or who calls whom) updates `docs/diagrams/quikfly-architecture.json` and its SVG in the same commit, with `meta.repository.revision` and the cited line ranges re-pinned; rebuild commands are in [docs/architecture.md](docs/architecture.md).
 
 ## Gotchas
 

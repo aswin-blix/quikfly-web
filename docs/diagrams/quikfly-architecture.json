@@ -1,0 +1,677 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "QuikFly system architecture",
+    "output": "docs/diagrams/quikfly-architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/aswin-blix/quikfly-web.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "e9d8e1b964ef92729d4179ee851de8b4dbbd183c"
+    }
+  },
+  "components": [
+    {
+      "id": "customers",
+      "type": "external",
+      "label": "Customers",
+      "sublabel": "riders and travellers",
+      "icon": "person",
+      "sources": [
+        {
+          "path": "AGENTS.md",
+          "line": 3,
+          "end_line": 3,
+          "label": "the six services"
+        }
+      ],
+      "pos": [
+        40,
+        260
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "owners",
+      "type": "external",
+      "label": "Vehicle owners",
+      "sublabel": "partners",
+      "icon": "person",
+      "sources": [
+        {
+          "path": "apps/mobile/lib/main_partner.dart",
+          "line": 1,
+          "end_line": 3
+        }
+      ],
+      "pos": [
+        40,
+        380
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "drivers",
+      "type": "external",
+      "label": "Drivers",
+      "sublabel": "captains",
+      "icon": "person",
+      "sources": [
+        {
+          "path": "apps/mobile/lib/main_captain.dart",
+          "line": 1,
+          "end_line": 3
+        }
+      ],
+      "pos": [
+        40,
+        460
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "staff",
+      "type": "external",
+      "label": "QuikFly staff",
+      "sublabel": "owner, ops, content, counter",
+      "icon": "person",
+      "sources": [
+        {
+          "path": "packages/shared/src/admin.ts",
+          "line": 18,
+          "end_line": 61,
+          "label": "roles → PERMISSIONS"
+        }
+      ],
+      "pos": [
+        40,
+        140
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "website",
+      "type": "frontend",
+      "label": "Website",
+      "sublabel": "quikfly.in · Next.js static",
+      "tag": "Worker: quikfly-web",
+      "explanation": "A static Next.js export served from Worker assets. Its only code redirects the old workers.dev address to quikfly.in. Screens reach the API only through src/lib/api (http.ts); without NEXT_PUBLIC_API_URL the same screens run on mock.ts (the offline demo).",
+      "sources": [
+        {
+          "path": "apps/web/wrangler.jsonc",
+          "line": 5,
+          "end_line": 26
+        },
+        {
+          "path": "apps/web/src/lib/api/index.ts",
+          "line": 5,
+          "end_line": 7,
+          "label": "http vs mock"
+        },
+        {
+          "path": "apps/web/src/lib/api/http.ts",
+          "line": 10,
+          "end_line": 30
+        }
+      ],
+      "pos": [
+        240,
+        220
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "custapp",
+      "type": "frontend",
+      "label": "QuikFly app",
+      "sublabel": "Flutter · Android",
+      "tag": "customer",
+      "sources": [
+        {
+          "path": "apps/mobile/lib/main.dart",
+          "line": 1,
+          "end_line": 12
+        },
+        {
+          "path": "apps/mobile/lib/core/env.dart",
+          "line": 5,
+          "end_line": 9,
+          "label": "api.quikfly.in/v1"
+        }
+      ],
+      "pos": [
+        240,
+        300
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "partnerapp",
+      "type": "frontend",
+      "label": "QuikFly Partner",
+      "sublabel": "Flutter flavor",
+      "tag": "partner",
+      "sources": [
+        {
+          "path": "apps/mobile/lib/main_partner.dart",
+          "line": 1,
+          "end_line": 13
+        },
+        {
+          "path": "apps/mobile/lib/api/api.dart",
+          "line": 251,
+          "end_line": 255,
+          "label": "push device"
+        }
+      ],
+      "pos": [
+        240,
+        380
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "captainapp",
+      "type": "frontend",
+      "label": "QuikFly Captain",
+      "sublabel": "Flutter flavor · GPS",
+      "tag": "captain",
+      "sources": [
+        {
+          "path": "apps/mobile/lib/main_captain.dart",
+          "line": 1,
+          "end_line": 13
+        },
+        {
+          "path": "apps/mobile/lib/api/api.dart",
+          "line": 142,
+          "end_line": 151,
+          "label": "/driver calls"
+        },
+        {
+          "path": "apps/mobile/lib/captain/location.dart",
+          "line": 97,
+          "end_line": 110,
+          "label": "GPS fixes"
+        }
+      ],
+      "pos": [
+        240,
+        460
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "admin",
+      "type": "frontend",
+      "label": "Admin panel",
+      "sublabel": "admin.quikfly.in · Next.js",
+      "tag": "Worker: quikfly-admin",
+      "sources": [
+        {
+          "path": "apps/admin/wrangler.jsonc",
+          "line": 5,
+          "end_line": 21
+        },
+        {
+          "path": "apps/admin/src/lib/api.ts",
+          "line": 1,
+          "end_line": 2
+        }
+      ],
+      "pos": [
+        240,
+        140
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "QuikFly API",
+      "sublabel": "Worker · Hono · api.quikfly.in",
+      "tag": "/v1",
+      "explanation": "One Cloudflare Worker. Routes parse and validate, services hold logic and SQL. requireUser checks the customer token, requireDriver adds the captain, requireAdmin(permission) checks the staff role. Prices come only from quotes or rides it creates itself.",
+      "sources": [
+        {
+          "path": "apps/api/src/index.ts",
+          "line": 26,
+          "end_line": 82
+        },
+        {
+          "path": "apps/api/wrangler.jsonc",
+          "line": 3,
+          "end_line": 29
+        },
+        {
+          "path": "apps/api/src/middleware/admin.ts",
+          "line": 12,
+          "end_line": 19,
+          "label": "requireAdmin"
+        }
+      ],
+      "pos": [
+        570,
+        140
+      ],
+      "size": [
+        180,
+        380
+      ]
+    },
+    {
+      "id": "cron",
+      "type": "backend",
+      "label": "Minute cron",
+      "sublabel": "same Worker · scheduled()",
+      "tag": "* * * * *",
+      "explanation": "Every minute: ride reminders, expired credits, partner document expiry, the privacy sweep (also deletes R2 photos), the simulated parcel carrier, the captain backstop, then push for new notifications and staff alerts when a push channel is configured.",
+      "sources": [
+        {
+          "path": "apps/api/src/scheduled.ts",
+          "line": 207,
+          "end_line": 219
+        },
+        {
+          "path": "apps/api/src/scheduled.ts",
+          "line": 106,
+          "end_line": 122,
+          "label": "pick FCM or Web Push"
+        },
+        {
+          "path": "apps/api/wrangler.jsonc",
+          "line": 11,
+          "end_line": 12
+        }
+      ],
+      "pos": [
+        570,
+        600
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "d1",
+      "type": "database",
+      "label": "D1 · quikfly-db",
+      "sublabel": "SQLite · migrations to 0038",
+      "sources": [
+        {
+          "path": "apps/api/wrangler.jsonc",
+          "line": 22,
+          "end_line": 29
+        },
+        {
+          "path": "apps/api/src/services/bookings.ts",
+          "line": 227,
+          "end_line": 261,
+          "label": "booking + wallet batch"
+        }
+      ],
+      "pos": [
+        890,
+        400
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "r2",
+      "type": "database",
+      "label": "R2 · quikfly-docs",
+      "sublabel": "private photos",
+      "sources": [
+        {
+          "path": "apps/api/wrangler.jsonc",
+          "line": 20,
+          "end_line": 21
+        },
+        {
+          "path": "apps/api/src/services/vendors.ts",
+          "line": 234,
+          "end_line": 243,
+          "label": "docs.put"
+        }
+      ],
+      "pos": [
+        890,
+        270
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "shared",
+      "type": "backend",
+      "label": "@quikfly/shared",
+      "sublabel": "types · rules · pricing",
+      "tag": "build time",
+      "explanation": "A TypeScript package compiled into the API, website and admin. pricing.ts is the only price maths; the API runs it to quote and charge, the website's demo runs the same code. The Flutter apps keep a Dart copy (lib/api/models.dart).",
+      "sources": [
+        {
+          "path": "packages/shared/src/pricing.ts",
+          "line": 1,
+          "end_line": 4
+        },
+        {
+          "path": "apps/api/src/services/quotes.ts",
+          "line": 76,
+          "end_line": 76,
+          "label": "createQuote"
+        }
+      ],
+      "pos": [
+        570,
+        20
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "fcm",
+      "type": "cloud",
+      "label": "Firebase Cloud Messaging",
+      "sublabel": "Google · to the 3 Android apps",
+      "sources": [
+        {
+          "path": "apps/api/src/services/push.ts",
+          "line": 57,
+          "end_line": 69
+        },
+        {
+          "path": "apps/mobile/lib/state/push.dart",
+          "line": 78,
+          "end_line": 81
+        }
+      ],
+      "pos": [
+        440,
+        740
+      ],
+      "size": [
+        200,
+        60
+      ]
+    },
+    {
+      "id": "webpush",
+      "type": "cloud",
+      "label": "Browser push services",
+      "sublabel": "Web Push · VAPID",
+      "sources": [
+        {
+          "path": "apps/api/src/services/webpush.ts",
+          "line": 35,
+          "end_line": 49
+        },
+        {
+          "path": "apps/web/src/lib/push.ts",
+          "line": 87,
+          "end_line": 87
+        },
+        {
+          "path": "apps/admin/src/lib/push.ts",
+          "line": 1,
+          "end_line": 3
+        }
+      ],
+      "pos": [
+        680,
+        740
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "maps",
+      "type": "cloud",
+      "label": "Google Maps Platform",
+      "sublabel": "Places + Routes",
+      "tag": "switch off",
+      "sources": [
+        {
+          "path": "apps/api/src/services/google-maps.ts",
+          "line": 1,
+          "end_line": 32
+        },
+        {
+          "path": "apps/api/src/services/places.ts",
+          "line": 19,
+          "end_line": 19,
+          "label": "googleOn"
+        }
+      ],
+      "pos": [
+        1150,
+        150
+      ],
+      "size": [
+        190,
+        60
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Cloudflare · site Workers",
+      "wraps": [
+        "admin",
+        "website"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Cloudflare · API Worker + storage",
+      "wraps": [
+        "api",
+        "cron",
+        "d1",
+        "r2"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "bindings only · no public URL",
+      "wraps": [
+        "d1",
+        "r2"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c-cust-web",
+      "from": "customers",
+      "to": "website",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c-cust-app",
+      "from": "customers",
+      "to": "custapp",
+      "label": "uses"
+    },
+    {
+      "id": "c-own-app",
+      "from": "owners",
+      "to": "partnerapp",
+      "label": "uses"
+    },
+    {
+      "id": "c-drv-app",
+      "from": "drivers",
+      "to": "captainapp",
+      "label": "uses"
+    },
+    {
+      "id": "c-staff-admin",
+      "from": "staff",
+      "to": "admin",
+      "label": "HTTPS"
+    },
+    {
+      "id": "c-web-api",
+      "from": "website",
+      "to": "api",
+      "label": "REST /v1 · Bearer",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c-app-api",
+      "from": "custapp",
+      "to": "api",
+      "label": "REST /v1",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c-partner-api",
+      "from": "partnerapp",
+      "to": "api",
+      "label": "/vendor + photos"
+    },
+    {
+      "id": "c-captain-api",
+      "from": "captainapp",
+      "to": "api",
+      "label": "/driver ping + GPS"
+    },
+    {
+      "id": "c-admin-api",
+      "from": "admin",
+      "to": "api",
+      "label": "/v1/admin · role",
+      "variant": "security"
+    },
+    {
+      "id": "c-api-d1",
+      "from": "api",
+      "to": "d1",
+      "label": "SQL · db.batch",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c-api-r2",
+      "from": "api",
+      "to": "r2",
+      "label": "put / get photos"
+    },
+    {
+      "id": "c-cron-d1",
+      "from": "cron",
+      "to": "d1",
+      "label": "sweeps + unsent"
+    },
+    {
+      "id": "c-cron-fcm",
+      "from": "cron",
+      "to": "fcm",
+      "label": "push if key set",
+      "variant": "dashed"
+    },
+    {
+      "id": "c-cron-web",
+      "from": "cron",
+      "to": "webpush",
+      "label": "push if VAPID set",
+      "variant": "dashed"
+    },
+    {
+      "id": "c-api-maps",
+      "from": "api",
+      "to": "maps",
+      "label": "if featureGoogleMaps",
+      "variant": "dashed"
+    },
+    {
+      "id": "c-shared-api",
+      "from": "shared",
+      "to": "api",
+      "label": "pricing · rules",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The one core idea",
+      "items": [
+        "One API Worker owns all state and sets every price: five clients share one REST contract (/v1) and one D1 database.",
+        "Clients never send an amount: a booking carries a quoteId or rideId the API made (routes/bookings.ts 61-73).",
+        "Price maths lives only in @quikfly/shared pricing.ts; apps may call it for estimates, checkout charges the API's quote."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Main journey: book and get told",
+      "items": [
+        "Customer opens quikfly.in or the QuikFly app and asks for a price: POST /v1/quotes (createQuote, pricing.ts).",
+        "POST /v1/bookings with the quoteId: one db.batch writes the booking, the wallet debit and its wallet_transactions row, seat holds (services/bookings.ts 227-261).",
+        "Live rides: dispatch offers the ride to online captains nearest first; Captain's 5 s ping picks it up (services/dispatch.ts 1-5).",
+        "The minute cron pushes new notifications through Firebase (phones) or Web Push (browsers), when those keys are set."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Who may write what",
+      "items": [
+        "Only the API Worker writes D1 and R2; neither has a public address.",
+        "Customers: their own account, bookings and wallet (requireUser bearer token).",
+        "Partners: their own application, fleet and photos (/vendor). Captains: duty, position and their ride (/driver, requireUser + requireDriver).",
+        "Staff: /v1/admin, requireAdmin(permission) by role; every change writes an audit_log row in the same batch. The counter role is scoped to one operator and city."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Deliberately not drawn",
+      "items": [
+        "The website's mock API (offline single-file demo, localStorage) and test scripts / e2e.",
+        "Old *.workers.dev addresses: the website and admin answer with a 301; released apps still call the API's.",
+        "workers/api-forwarder.mjs: written for the planned Cloudflare move, not deployed.",
+        "iPhone test builds; login by fixed demo OTP (no SMS provider); Google Maps waits for keys."
+      ]
+    }
+  ]
+}
