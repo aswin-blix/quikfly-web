@@ -44,9 +44,14 @@ void main() {
     final blocked = await adminCaptain(staff);
     expect('${blocked['blocker']}', contains('No vehicle is assigned'), reason: 'admin shows the same blocker');
 
+    // Checking again while still blocked says so (a tap that changed nothing used to look dead).
+    await tapOn(tester, find.text('Check again'));
+    await pumpUntil(tester, find.text('Checked just now: nothing has changed yet.'), what: 'the nothing-changed note');
+    expect(why, findsOneWidget, reason: 'still blocked');
+
     // The partner puts them back on the car; Captain checks again.
     await partner.assignCaptain(car['id'] as String);
-    await tapOn(tester, find.text('Retry'));
+    await tapOn(tester, find.text('Check again'));
     final ready = await firstOf(tester, [find.text('Read and agree'), find.text('Go online here'), find.text('Use a demo location instead')]);
     expect(ready, isNot(-1), reason: 'ready to go online. On screen: ${screenTexts()}');
     expect(why, findsNothing, reason: 'the message is gone');
