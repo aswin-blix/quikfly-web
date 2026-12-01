@@ -120,3 +120,65 @@ export async function putPhoto(actor: Actor, path: string) {
 
 /** India-time "YYYY-MM-DDTHH:mm", [minutes] from now. */
 export const indiaTime = (minutes: number) => new Date(Date.now() + (330 + minutes) * 60_000).toISOString().slice(0, 16);
+
+/** A date [days] from today, "YYYY-MM-DD" (validity and audit dates in a partner application). */
+export const dayOffset = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+
+/** The world's captain, played through `/driver` (the calls QuikFly Captain makes). */
+export class CaptainActor {
+  constructor(readonly api: Actor) {}
+
+  static async signIn() {
+    return new CaptainActor(await Actor.person(People.captain));
+  }
+
+  /** What Captain shows: the profile (vehicle, owner, the "why can't I go online" blocker, duty). */
+  async profile() {
+    const me = (await this.api.call("GET", "/driver")).captain;
+    if (!me) throw new Error(`${People.captain} is not a captain: run world.mjs`);
+    return me;
+  }
+
+  /** Agrees to the captains' notice if needed, gives back a ride a failed run left, then goes online at a demo place. */
+  async goOnline(x: number, y: number) {
+    const me = await this.profile();
+    if (!me.notice?.agreedAt) {
+      const notice = await Actor.request("GET", "/privacy/captain");
+      await this.api.call("POST", "/driver/notice", { version: notice.version });
+    }
+    const left = (await this.ping()).ride;
+    if (left) await this.post(`/rides/${left.rideId}/${left.phase === "ontrip" ? "complete" : "cancel"}`, { reason: "rider_asked" }).catch(() => {});
+    return this.api.call("POST", "/driver/duty", { online: true, position: { x, y } });
+  }
+
+  ping() {
+    return this.api.call("POST", "/driver/ping", {});
+  }
+
+  post(path: string, body: unknown = {}) {
+    return this.api.call("POST", `/driver${path}`, body);
+  }
+
+  /** Pings every 2 s until [test] holds for the state the app would get; returns that state. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  async waitFor(test: (state: any) => boolean, what: string, timeoutMs = 45_000) {
+    const end = Date.now() + timeoutMs;
+    while (Date.now() < end) {
+      const s = await this.ping();
+      if (test(s)) return s;
+      await new Promise((r) => setTimeout(r, 2_000));
+    }
+    throw new Error(`Timed out waiting for the captain: ${what}`);
+  }
+
+  goOffline() {
+    return this.api.call("POST", "/driver/duty", { online: false }).catch(() => {});
+  }
+}
+
+/** A rider books a live cab Chennai Central (p1) → T. Nagar (p3), as the apps do; returns the ride (with its PIN). */
+export async function bookLiveRide(rider: Actor) {
+  const ride = await rider.call("POST", "/rides", { optionId: "mini", pickupId: "p1", dropId: "p3", payment: "upi" });
+  if (ride.live?.phase !== "searching") throw new Error(`The ride is not live (featureLiveDrivers off?): ${JSON.stringify(ride)}`);
+  return ride;
+}
