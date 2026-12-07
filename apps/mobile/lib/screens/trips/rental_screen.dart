@@ -78,7 +78,7 @@ class RentalScreen extends ConsumerWidget {
             if (s != null)
               Panel(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Deposit settlement', style: TextStyle(fontWeight: FontWeight.w700)),
+                  const Text('Deposit settlement', style: TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
                   Text('${s.kmDriven} km driven${s.kmIncluded != null ? ' (${s.kmIncluded} km included)' : ' (unlimited km)'}', style: TextStyle(color: c.fgMuted, fontSize: 13)),
                   const SizedBox(height: 8),
@@ -239,7 +239,7 @@ class _RentalChecklistScreenState extends ConsumerState<RentalChecklistScreen> {
       ref.invalidate(rentalProvider(widget.id));
       ref.invalidate(bookingsProvider);
       if (mounted) {
-        toast(context, _pickup ? 'Rental started. Drive safe!' : 'Car returned. We\'ll settle your deposit soon.');
+        toast(context, _pickup ? 'Rental started' : 'Car returned. We\'ll settle your deposit soon.');
         context.pop();
       }
     } catch (e) {

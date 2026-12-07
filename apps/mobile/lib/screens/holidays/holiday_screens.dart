@@ -145,7 +145,7 @@ class _HolidaysScreenState extends ConsumerState<HolidaysScreen> {
                 Row(children: [
                   Text('Budget up to', style: TextStyle(color: c.fgMuted)),
                   const Spacer(),
-                  Text(inr(budget), style: TextStyle(color: c.accent, fontWeight: FontWeight.w700)),
+                  Text(inr(budget), style: TextStyle(color: c.accent, fontWeight: FontWeight.w600)),
                 ]),
                 Slider(
                   value: budget.toDouble().clamp(bottom.toDouble(), top.toDouble()),
@@ -156,7 +156,7 @@ class _HolidaysScreenState extends ConsumerState<HolidaysScreen> {
                 ),
               ],
               Row(children: [
-                Expanded(child: Text('${shown.length} package${shown.length == 1 ? '' : 's'}', style: const TextStyle(fontWeight: FontWeight.w700))),
+                Expanded(child: Text('${shown.length} package${shown.length == 1 ? '' : 's'}', style: const TextStyle(fontWeight: FontWeight.w600))),
                 DropdownButton<_Sort>(
                   value: _sort,
                   underline: const SizedBox.shrink(),
@@ -358,7 +358,7 @@ class _HolidayDetailScreenState extends ConsumerState<HolidayDetailScreen> {
           backgroundColor: hueColor(t.hue, l: 0.3),
           flexibleSpace: FlexibleSpaceBar(
             titlePadding: const EdgeInsetsDirectional.only(start: 56, bottom: 14, end: 16),
-            title: Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: onArt, fontSize: 17, fontWeight: FontWeight.w700)),
+            title: Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: onArt, fontSize: 17, fontWeight: FontWeight.w600)),
             background: DecoratedBox(
               decoration: BoxDecoration(gradient: hueGradient(t.hue)),
               child: Stack(children: [
@@ -419,7 +419,7 @@ class _HolidayDetailScreenState extends ConsumerState<HolidayDetailScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     Text(t.departures.isEmpty ? 'Starting from' : 'Per person on this departure', style: TextStyle(color: c.fgSubtle, fontSize: 12)),
                     Text.rich(TextSpan(children: [
-                      TextSpan(text: inr(_dep(t)?.price ?? t.price), style: TextStyle(color: c.accent, fontSize: 26, fontWeight: FontWeight.w700)),
+                      TextSpan(text: inr(_dep(t)?.price ?? t.price), style: TextStyle(color: c.accent, fontSize: 26, fontWeight: FontWeight.w600)),
                       TextSpan(text: _settings.gstRate(ServiceKey.tours) > 0 ? ' /person + ${_settings.gstRate(ServiceKey.tours)}% GST' : ' /person', style: TextStyle(color: c.fgMuted)),
                     ])),
                     const SizedBox(height: 12),
@@ -431,7 +431,7 @@ class _HolidayDetailScreenState extends ConsumerState<HolidayDetailScreen> {
                         onChanged: (d) => setState(() => _date = d),
                       )
                     else ...[
-                      Text('GROUP DEPARTURE', style: TextStyle(color: c.fgMuted, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1)),
+                      Text('Group departure', style: TextStyle(color: c.fgMuted, fontSize: 12.5, fontWeight: FontWeight.w500)),
                       const SizedBox(height: 6),
                       RadioGroup<String>(
                         groupValue: _dep(t)?.id,
@@ -486,7 +486,7 @@ class _HolidayDetailScreenState extends ConsumerState<HolidayDetailScreen> {
                 const SizedBox(height: 12),
                 Panel(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    const Text('Questions about this trip?', style: TextStyle(fontWeight: FontWeight.w700)),
+                    const Text('Questions about this trip?', style: TextStyle(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
                     Text('Our holiday team can help with dates, rooms and changes.', style: TextStyle(color: c.fgMuted, fontSize: 13)),
                     const SizedBox(height: 10),
@@ -533,14 +533,14 @@ class _HolidayDetailScreenState extends ConsumerState<HolidayDetailScreen> {
                   height: 30,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.accent), color: c.bg),
-                  child: Text('${i + 1}', style: TextStyle(color: c.accent, fontWeight: FontWeight.w700, fontSize: 12)),
+                  child: Text('${i + 1}', style: TextStyle(color: c.accent, fontWeight: FontWeight.w600, fontSize: 12)),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Panel(
                     padding: const EdgeInsets.all(12),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('DAY ${i + 1}', style: TextStyle(color: c.accent, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1)),
+                      Text('Day ${i + 1}', style: TextStyle(color: c.accent, fontSize: 12.5, fontWeight: FontWeight.w500)),
                       const SizedBox(height: 2),
                       Text(t.itinerary[i]),
                     ]),
@@ -553,7 +553,7 @@ class _HolidayDetailScreenState extends ConsumerState<HolidayDetailScreen> {
         return Column(children: [
           Panel(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Included', style: TextStyle(fontWeight: FontWeight.w700)),
+              const Text('Included', style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               for (final x in [...t.includes, ...t.highlights])
                 Padding(
@@ -569,7 +569,7 @@ class _HolidayDetailScreenState extends ConsumerState<HolidayDetailScreen> {
           const SizedBox(height: 10),
           Panel(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Not included', style: TextStyle(fontWeight: FontWeight.w700)),
+              const Text('Not included', style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               for (final x in const ['Personal expenses', 'Entry tickets unless mentioned', 'Lunch', 'Travel insurance'])
                 Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Text('•  $x', style: TextStyle(color: c.fgMuted))),
@@ -582,7 +582,7 @@ class _HolidayDetailScreenState extends ConsumerState<HolidayDetailScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   if (icon != null) ...[Icon(icon, size: 16, color: c.success), const SizedBox(width: 6)],
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
                 ]),
                 const SizedBox(height: 2),
                 Text(text, style: TextStyle(color: c.fgMuted)),

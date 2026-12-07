@@ -43,7 +43,7 @@ void main() {
     final offered = await captain.waitFor(tester, (s) => s['offer'] != null, what: 'the offer');
     rideId = offered['offer']['rideId'] as String;
     await captain.post('/offers/$rideId/accept');
-    await pumpUntil(tester, find.text('CAPTAIN ON THE WAY'), what: 'captain coming');
+    await pumpUntil(tester, find.text('Captain on the way'), what: 'captain coming');
 
     // SOS from the ride's safety sheet.
     await tapOn(tester, find.text('SOS'));
@@ -66,7 +66,7 @@ void main() {
     await captain.post('/rides/$rideId/start', {'otp': pin});
     await captain.post('/rides/$rideId/complete');
     finished = true;
-    await pumpUntil(tester, find.text('YOU HAVE ARRIVED'), what: 'the done card');
+    await pumpUntil(tester, find.text('You have arrived'), what: 'the done card');
     final booking = ((await rider.call('GET', '/bookings')) as List).cast<Map<String, dynamic>>().firstWhere((b) => b['rideId'] == rideId);
     await staff.call('POST', '/admin/sos/$sosId/close', {'reason': 'Rider safe; trip completed'});
     sosId = null;

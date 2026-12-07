@@ -17,7 +17,6 @@ import '../../widgets/licence_panel.dart';
 import '../../widgets/offer_card.dart' show offerTerms;
 import '../../widgets/ui.dart';
 import '../auth/login_screen.dart';
-import '../trips/trips_screen.dart' show paymentLabel;
 
 /// Booking line that carries the customer's GSTIN when they ask for a GST invoice (same as the website).
 const gstinLine = 'GSTIN';
@@ -274,7 +273,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(d.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(d.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
                   Text(d.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.fgMuted, fontSize: 12.5)),
                 ]),
               ),
@@ -303,8 +302,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ]),
               Divider(color: c.border),
               Row(children: [
-                const Expanded(child: Text('Total', style: TextStyle(fontWeight: FontWeight.w700))),
-                Text(inr(total), style: TextStyle(color: c.accent, fontSize: 22, fontWeight: FontWeight.w700)),
+                const Expanded(child: Text('Total', style: TextStyle(fontWeight: FontWeight.w600))),
+                Text(inr(total), style: TextStyle(color: c.accent, fontSize: 22, fontWeight: FontWeight.w600)),
               ]),
               if (earns > 0)
                 Padding(
@@ -409,7 +408,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       if (parcel != null) _parcelDetails(parcel) else ...[
       Panel(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Text('Traveller details', style: TextStyle(fontWeight: FontWeight.w700)),
+          const Text('Traveller details', style: TextStyle(fontWeight: FontWeight.w600)),
           if (saved.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text('Saved travellers: tap to add', style: TextStyle(color: c.fgMuted, fontSize: 12)),
@@ -440,7 +439,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       Panel(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text.rich(TextSpan(children: [
-            const TextSpan(text: 'Contact details', style: TextStyle(fontWeight: FontWeight.w700)),
+            const TextSpan(text: 'Contact details', style: TextStyle(fontWeight: FontWeight.w600)),
             TextSpan(text: '  · ticket and updates are sent here', style: TextStyle(color: c.fgSubtle, fontSize: 12)),
           ])),
           const SizedBox(height: 12),
@@ -497,7 +496,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     return Panel(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Expanded(child: Text('Parcel details', style: TextStyle(fontWeight: FontWeight.w700))),
+          const Expanded(child: Text('Parcel details', style: TextStyle(fontWeight: FontWeight.w600))),
           TextButton(onPressed: () => context.pop(), child: const Text('Edit')),
         ]),
         KeyValue('Receiver', p.receiverName),
@@ -527,7 +526,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Panel(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Text('Choose a payment method', style: TextStyle(fontWeight: FontWeight.w700)),
+          const Text('Choose a payment method', style: TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
           for (final (m, label, icon, sub) in methods)
             Padding(

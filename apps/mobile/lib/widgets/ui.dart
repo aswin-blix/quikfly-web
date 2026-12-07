@@ -42,7 +42,7 @@ class SectionTitle extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (eyebrow != null) ...[
-              Text(eyebrow!.toUpperCase(), style: TextStyle(color: c.accent, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1.4)),
+              Text(eyebrow!, style: TextStyle(color: c.accent, fontSize: 13, fontWeight: FontWeight.w500)),
               const SizedBox(height: 4),
             ],
             Text(title, style: Theme.of(context).textTheme.headlineSmall),
@@ -194,7 +194,7 @@ class KeyValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.qf;
-    final style = TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.w400, fontSize: bold ? 16 : 14.5);
+    final style = TextStyle(fontWeight: bold ? FontWeight.w600 : FontWeight.w400, fontSize: bold ? 16 : 14.5);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

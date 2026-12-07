@@ -45,7 +45,7 @@ class ConfirmedScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              Text('Booking confirmed!', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
+              Text('Booking confirmed', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
               const SizedBox(height: 6),
               Text(
                 isQuickParcel(b)
@@ -74,7 +74,7 @@ class ConfirmedScreen extends ConsumerWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(b.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                          Text(b.title, style: const TextStyle(fontWeight: FontWeight.w600)),
                           Text(b.subtitle, style: TextStyle(color: c.fgMuted, fontSize: 12.5)),
                         ]),
                       ),
@@ -104,7 +104,7 @@ class ConfirmedScreen extends ConsumerWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(offer.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                          Text(offer.title, style: const TextStyle(fontWeight: FontWeight.w600)),
                           Text(offer.text, style: TextStyle(color: c.fgMuted, fontSize: 12.5)),
                         ]),
                       ),

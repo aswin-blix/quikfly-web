@@ -299,7 +299,7 @@ class _ParcelScreenState extends ConsumerState<ParcelScreen> {
   }
 
   Widget _heading(String text) =>
-      Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(text, style: const TextStyle(fontWeight: FontWeight.w700)));
+      Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(text, style: const TextStyle(fontWeight: FontWeight.w600)));
 
   Widget _modes() {
     final c = context.qf;

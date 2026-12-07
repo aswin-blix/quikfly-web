@@ -9,6 +9,15 @@ String inr(num v) => _inr.format(v);
 /// Signed rupees for wallet entries: +₹500 / −₹200
 String inrSigned(num v) => '${v < 0 ? '−' : '+'}${_inr.format(v.abs())}';
 
+String paymentLabel(String p) => switch (p) {
+      'upi' => 'UPI',
+      'card' => 'Card',
+      'netbanking' => 'Net banking',
+      'wallet' => 'QuikFly wallet',
+      'cash' => 'Cash',
+      _ => p,
+    };
+
 /// YYYY-MM-DD in local time (what the API expects for dates).
 String isoDate(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
 

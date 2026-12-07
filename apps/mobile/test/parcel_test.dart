@@ -519,7 +519,7 @@ void main() {
     testWidgets('no code once collected', (t) async {
       await _pump(t, const ParcelDetailScreen(id: 'QFP1'), state: 'collected');
       expect(find.text(_code), findsNothing);
-      expect(find.text('COLLECTION CODE'), findsNothing);
+      expect(find.text('Collection code'), findsNothing);
       await _close(t);
     });
 
@@ -535,7 +535,7 @@ void main() {
       expect(find.text(_pickup), findsOneWidget);
       expect(find.text(_code), findsNothing);
       expect(find.text('Karthik R'), findsOneWidget);
-      expect(find.text('HAND IN AT'), findsNothing);
+      expect(find.text('Hand in at'), findsNothing);
 
       await _tap(t, find.text('The captain has it (demo)'));
       expect(api.state, 'in_transit');
@@ -543,7 +543,7 @@ void main() {
       await t.drag(find.byType(Scrollable).first, const Offset(0, 1500));
       await t.pump(const Duration(milliseconds: 500));
       expect(find.text(_pickup), findsNothing);
-      expect(find.text('DELIVERY CODE'), findsOneWidget);
+      expect(find.text('Delivery code'), findsOneWidget);
       expect(find.text(_code), findsOneWidget);
 
       await t.ensureVisible(find.byType(TextField));

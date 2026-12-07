@@ -88,7 +88,7 @@ class TripsScreen extends ConsumerWidget {
                         child: Row(children: [
                           Icon(Icons.route, size: 18, color: context.qf.accent),
                           const SizedBox(width: 6),
-                          Expanded(child: Text('Trip · ${tripSize(ordered[i].tripId!)} bookings', style: const TextStyle(fontWeight: FontWeight.w700))),
+                          Expanded(child: Text('Trip · ${tripSize(ordered[i].tripId!)} bookings', style: const TextStyle(fontWeight: FontWeight.w600))),
                           TextButton(onPressed: () => context.push('/trip/${ordered[i].tripId}'), child: const Text('Trip summary')),
                         ]),
                       ),
@@ -122,14 +122,6 @@ String statusLabel(BookingStatus s) => switch (s) {
 /// Booking line labels that already say how it was paid (checkout writes "Paid via", rides "Payment").
 const _paymentLines = {'Paid via', 'Payment'};
 
-String paymentLabel(String p) => switch (p) {
-      'upi' => 'UPI',
-      'card' => 'Card',
-      'netbanking' => 'Net banking',
-      'wallet' => 'QuikFly wallet',
-      'cash' => 'Cash',
-      _ => p,
-    };
 
 class BookingCard extends ConsumerStatefulWidget {
   const BookingCard(this.booking, {super.key});
@@ -282,7 +274,7 @@ class _BookingCardState extends ConsumerState<BookingCard> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(b.title, style: const TextStyle(fontWeight: FontWeight.w700), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  Text(b.title, style: const TextStyle(fontWeight: FontWeight.w600), maxLines: 2, overflow: TextOverflow.ellipsis),
                   if (b.subtitle.isNotEmpty) Text(b.subtitle, style: TextStyle(color: c.fgMuted, fontSize: 13), maxLines: 2, overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 6),
                   Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -293,7 +285,7 @@ class _BookingCardState extends ConsumerState<BookingCard> {
               ),
               const SizedBox(width: 8),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(inr(b.amount), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                Text(inr(b.amount), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                 Icon(_open ? Icons.expand_less : Icons.expand_more, color: c.fgSubtle),
               ]),
             ]),

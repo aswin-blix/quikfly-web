@@ -118,7 +118,7 @@ class _LicencePanelState extends ConsumerState<LicencePanel> {
       highlighted: widget.error != null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Expanded(child: Text('Driving licence', style: TextStyle(fontWeight: FontWeight.w700))),
+          const Expanded(child: Text('Driving licence', style: TextStyle(fontWeight: FontWeight.w600))),
           if (user != null) LicenceBadge(status),
         ]),
         const SizedBox(height: 8),

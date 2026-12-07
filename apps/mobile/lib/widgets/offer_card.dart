@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../api/models.dart';
 import '../core/format.dart';
 import '../core/services.dart';
-import 'art.dart';
+import '../theme/tokens.dart';
 import 'ui.dart';
 
 /// "Up to ₹150 off · min ₹500 · till 31 Dec"
@@ -27,38 +27,38 @@ class OfferCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final o = offer;
+    final c = context.qf;
     return Container(
-      decoration: BoxDecoration(gradient: hueGradient(o.hue), borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(Brand.radiusPanel)),
       padding: const EdgeInsets.all(16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
-          Pill(offerService(o), color: onArt),
+          Pill(offerService(o), color: c.fgMuted),
           const Spacer(),
-          const Icon(Icons.local_offer, color: onArtMuted, size: 18),
+          Icon(Icons.local_offer_outlined, color: c.accent, size: 18),
         ]),
         const SizedBox(height: 10),
         Text(o.title, maxLines: 2, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: onArt, fontWeight: FontWeight.w700, fontSize: 17, height: 1.2)),
+            style: TextStyle(color: c.fgStrong, fontWeight: FontWeight.w500, fontSize: 17, height: 1.25)),
         if (!compact && o.description.isNotEmpty) ...[
           const SizedBox(height: 4),
-          Text(o.description, style: const TextStyle(color: onArtMuted, fontSize: 13)),
+          Text(o.description, style: TextStyle(color: c.fgMuted, fontSize: 13)),
         ],
         const SizedBox(height: 4),
-        Text(offerTerms(o), maxLines: compact ? 1 : 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: onArtMuted, fontSize: 12)),
+        Text(offerTerms(o), maxLines: compact ? 1 : 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.fgSubtle, fontSize: 12)),
         if (compact) const Spacer() else const SizedBox(height: 12),
         Row(children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: onArtMuted, style: BorderStyle.solid),
-              color: Colors.black.withValues(alpha: 0.18),
+              border: Border.all(color: c.accent.withValues(alpha: 0.6)),
             ),
-            child: Text(o.code, style: const TextStyle(color: onArt, fontWeight: FontWeight.w700, letterSpacing: 1.2)),
+            child: Text(o.code, style: TextStyle(color: c.accent, fontWeight: FontWeight.w500, fontFamily: 'monospace')),
           ),
           const Spacer(),
           TextButton.icon(
-            style: TextButton.styleFrom(foregroundColor: onArt, visualDensity: VisualDensity.compact),
+            style: TextButton.styleFrom(foregroundColor: c.fgSoft, visualDensity: VisualDensity.compact),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: o.code));
               toast(context, '${o.code} copied. Apply it at checkout.');

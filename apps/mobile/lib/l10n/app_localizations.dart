@@ -960,7 +960,7 @@ abstract class L {
   /// No description provided for @loginWelcomeBack.
   ///
   /// In en, this message translates to:
-  /// **'Welcome back, {name}!'**
+  /// **'Welcome back, {name}'**
   String loginWelcomeBack(Object name);
 
   /// No description provided for @loginReferralApplied.
@@ -978,7 +978,7 @@ abstract class L {
   /// No description provided for @loginWelcomeNew.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to QuikFly, {name}!'**
+  /// **'Welcome to QuikFly, {name}'**
   String loginWelcomeNew(Object name);
 
   /// No description provided for @loginWalletCredit.

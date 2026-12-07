@@ -104,7 +104,7 @@ class _ParcelDetailScreenState extends ConsumerState<ParcelDetailScreen> with Po
         Panel(
           highlighted: true,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(codeName.toUpperCase(), style: TextStyle(color: c.accent, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1.2)),
+            Text(codeName, style: TextStyle(color: c.accent, fontSize: 12.5, fontWeight: FontWeight.w500)),
             const SizedBox(height: 4),
             FittedBox(
               fit: BoxFit.scaleDown,
@@ -112,7 +112,7 @@ class _ParcelDetailScreenState extends ConsumerState<ParcelDetailScreen> with Po
               child: Text(
                 p.collectOtp!,
                 semanticsLabel: '$codeName ${p.collectOtp!.split('').join(' ')}',
-                style: TextStyle(color: c.fgStrong, fontSize: 36, fontWeight: FontWeight.w700, letterSpacing: 7),
+                style: TextStyle(color: c.fgStrong, fontSize: 36, fontWeight: FontWeight.w600, letterSpacing: 7),
               ),
             ),
             const SizedBox(height: 6),

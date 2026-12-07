@@ -86,7 +86,7 @@ void showServicesSheet(BuildContext context) {
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                           Icon(s.icon, color: c.accent),
                           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(s.action, style: const TextStyle(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+                            Text(s.action, style: const TextStyle(fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
                             Text(s.tagline, style: TextStyle(color: c.fgMuted, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
                           ]),
                         ]),

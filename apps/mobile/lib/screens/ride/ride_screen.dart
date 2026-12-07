@@ -21,7 +21,6 @@ import '../../widgets/city_map.dart';
 import '../../widgets/safety_sheet.dart';
 import '../../widgets/ui.dart';
 import '../auth/login_screen.dart';
-import '../trips/trips_screen.dart' show paymentLabel;
 import 'place_search_screen.dart';
 
 /// Payment options offered for rides (net banking is checkout-only), as on the website.
@@ -381,7 +380,7 @@ class _RideScreenState extends ConsumerState<RideScreen> with SingleTickerProvid
           child: Padding(
             padding: const EdgeInsets.fromLTRB(Brand.gutter, 0, Brand.gutter, 16),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Text('Why are you cancelling?', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+              const Text('Why are you cancelling?', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
               const SizedBox(height: 8),
               RadioGroup<String>(
                 groupValue: picked,
@@ -665,7 +664,7 @@ class _RideScreenState extends ConsumerState<RideScreen> with SingleTickerProvid
                       height: 18,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
-                      child: Text('${i + 1}', style: const TextStyle(color: Brand.onGold, fontSize: 11, fontWeight: FontWeight.w700)),
+                      child: Text('${i + 1}', style: const TextStyle(color: Brand.onGold, fontSize: 11, fontWeight: FontWeight.w600)),
                     ),
                     'Stop ${i + 1}',
                     _stops[i],
@@ -804,7 +803,7 @@ class _RideScreenState extends ConsumerState<RideScreen> with SingleTickerProvid
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Flexible(child: Text(q.option.name, style: const TextStyle(fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis)),
+                      Flexible(child: Text(q.option.name, style: const TextStyle(fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis)),
                       const SizedBox(width: 6),
                       Icon(Icons.person_outline, size: 14, color: c.fgMuted),
                       Text('${q.option.seats}', style: TextStyle(color: c.fgMuted, fontSize: 12)),
@@ -816,7 +815,7 @@ class _RideScreenState extends ConsumerState<RideScreen> with SingleTickerProvid
                 ),
                 const SizedBox(width: 8),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(inr(q.fare), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+                  Text(inr(q.fare), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
                   if (q.passSaving > 0) Text('−${inr(q.passSaving)} surge', style: TextStyle(color: c.success, fontSize: 11)),
                   if (q.surge > 1 && !_quotes!.every((x) => x.surge == _topSurge)) Text('×${q.surge.toStringAsFixed(q.surge % 1 == 0 ? 0 : 1)} surge', style: TextStyle(color: c.warning, fontSize: 11)),
                   if (q.nightCharge > 0) Text('incl. ${inr(q.nightCharge)} night', style: TextStyle(color: c.fgMuted, fontSize: 11)),
@@ -915,7 +914,7 @@ class _RideScreenState extends ConsumerState<RideScreen> with SingleTickerProvid
             child: Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text('Skip surge with QuikFly Pass (${inr(s.passPrice)} for ${s.passDays} days) ›',
-                  style: TextStyle(color: c.warning, fontSize: 12.5, fontWeight: FontWeight.w700, decoration: TextDecoration.underline, decorationColor: c.warning)),
+                  style: TextStyle(color: c.warning, fontSize: 12.5, fontWeight: FontWeight.w600, decoration: TextDecoration.underline, decorationColor: c.warning)),
             ),
           ),
       ]),
@@ -937,7 +936,7 @@ class _RideScreenState extends ConsumerState<RideScreen> with SingleTickerProvid
 
   Widget _label(String s) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(s.toUpperCase(), style: TextStyle(color: context.qf.fgMuted, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1)),
+        child: Text(s, style: TextStyle(color: context.qf.fgMuted, fontSize: 12.5, fontWeight: FontWeight.w500)),
       );
 
   Widget _searching() {
@@ -1008,16 +1007,16 @@ class _RideScreenState extends ConsumerState<RideScreen> with SingleTickerProvid
       Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(arrived ? 'YOUR CAPTAIN IS HERE' : arriving ? (rl != null ? 'CAPTAIN ON THE WAY' : 'DRIVER ON THE WAY') : 'ON TRIP',
-                style: TextStyle(color: c.success, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1)),
+            Text(arrived ? 'Your captain is here' : arriving ? (rl != null ? 'Captain on the way' : 'Driver on the way') : 'On trip',
+                style: TextStyle(color: c.success, fontSize: 12.5, fontWeight: FontWeight.w500)),
             Text(arrived ? 'Meet at the pickup' : arriving ? 'Arriving in $left min' : '$left min to drop', style: Theme.of(context).textTheme.headlineSmall),
             if (arrived) Text('Tell your captain your PIN to start the trip.', style: TextStyle(color: c.fgMuted, fontSize: 12.5)),
           ]),
         ),
         if (arriving)
           Column(children: [
-            Text(ref.read(userProvider)?.ridePin == r.otp ? 'YOUR PIN' : 'OTP', style: TextStyle(color: c.fgMuted, fontSize: 11.5, fontWeight: FontWeight.w700)),
-            Text(r.otp, style: TextStyle(color: c.accent, fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: 4)),
+            Text(ref.read(userProvider)?.ridePin == r.otp ? 'YOUR PIN' : 'OTP', style: TextStyle(color: c.fgMuted, fontSize: 11.5, fontWeight: FontWeight.w600)),
+            Text(r.otp, style: TextStyle(color: c.accent, fontSize: 24, fontWeight: FontWeight.w600, letterSpacing: 4)),
           ]),
       ]),
       const SizedBox(height: 10),
@@ -1029,12 +1028,12 @@ class _RideScreenState extends ConsumerState<RideScreen> with SingleTickerProvid
           CircleAvatar(
             radius: 24,
             backgroundColor: Brand.gold,
-            child: Text(d.name[0], style: const TextStyle(color: Brand.onGold, fontWeight: FontWeight.w700, fontSize: 18)),
+            child: Text(d.name[0], style: const TextStyle(color: Brand.onGold, fontWeight: FontWeight.w600, fontSize: 18)),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(d.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(d.name, style: const TextStyle(fontWeight: FontWeight.w600)),
               Row(children: [
                 Icon(Icons.star, size: 14, color: c.accent),
                 const SizedBox(width: 3),
@@ -1060,7 +1059,7 @@ class _RideScreenState extends ConsumerState<RideScreen> with SingleTickerProvid
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4), border: Border.all(color: Colors.black26)),
-            child: Text(d.plate, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w700, fontFamily: 'monospace')),
+            child: Text(d.plate, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w600, fontFamily: 'monospace')),
           ),
         ]),
       ),
@@ -1104,12 +1103,12 @@ class _RideScreenState extends ConsumerState<RideScreen> with SingleTickerProvid
       const SizedBox(height: 8),
       Icon(Icons.event_available, color: c.accent, size: 40),
       const SizedBox(height: 8),
-      const Text('Ride scheduled', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20)),
+      const Text('Ride scheduled', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 20)),
       if (widget.tripOf != null) Text('Added to your trip', textAlign: TextAlign.center, style: TextStyle(color: c.success, fontSize: 13)),
       const SizedBox(height: 4),
       Text('${r.quote.option.name} · ${r.pickup.name} → ${r.drop.name}', textAlign: TextAlign.center, style: TextStyle(color: c.fgSoft)),
       const SizedBox(height: 8),
-      Text(dateTime(r.scheduledFor!), textAlign: TextAlign.center, style: TextStyle(color: c.accent, fontWeight: FontWeight.w700, fontSize: 17)),
+      Text(dateTime(r.scheduledFor!), textAlign: TextAlign.center, style: TextStyle(color: c.accent, fontWeight: FontWeight.w600, fontSize: 17)),
       const SizedBox(height: 8),
       Text(
           'Fare ${inr(r.quote.fare)} (${paymentLabel(r.payment)}), locked. Your driver is assigned ${Rules.rideStartWindowMinutes} minutes before pickup: start the ride from My Trips then. Free cancellation until ${s.rideScheduleFreeCancelMinutes} minutes before pickup.',
@@ -1140,7 +1139,7 @@ class _RideScreenState extends ConsumerState<RideScreen> with SingleTickerProvid
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(children: [
-        Text('YOU HAVE ARRIVED', style: TextStyle(color: c.success, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1)),
+        Text('You have arrived', style: TextStyle(color: c.success, fontSize: 12.5, fontWeight: FontWeight.w500)),
         const SizedBox(height: 4),
         Text(inr(r.quote.fare - _creditsPaid), style: Theme.of(context).textTheme.headlineLarge),
         const SizedBox(height: 4),
@@ -1159,7 +1158,7 @@ class _RideScreenState extends ConsumerState<RideScreen> with SingleTickerProvid
               iconSize: 34,
               onPressed: () {
                 setState(() => _rating = n);
-                toast(context, 'Thanks for your feedback!');
+                toast(context, 'Thanks for your feedback');
               },
               icon: Icon(n <= _rating ? Icons.star : Icons.star_border, color: n <= _rating ? c.accent : c.fgFaint),
             ),

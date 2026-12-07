@@ -11,7 +11,8 @@ abstract final class Brand {
   static const onGold = Color(0xFF120D00);
 
   static const bodyFont = 'Outfit';
-  static const headingFont = 'ArchivoBlack';
+  /// Headings use the body family at a medium weight; size and colour carry the hierarchy.
+  static const headingWeight = FontWeight.w500;
 
   static const radiusPanel = 20.0;
   static const radiusField = 13.0;

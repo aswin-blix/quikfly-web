@@ -79,7 +79,7 @@ void main() {
     // Ready: the code shows on the sender's screen, and the inbox says so.
     final code = (await sender.call('GET', '/bookings/$bookingId/parcel') as Map<String, dynamic>)['collectOtp'] as String;
     await pumpUntil(tester, find.text(code), what: 'the collection code on screen');
-    expect(find.text('COLLECTION CODE'), findsOneWidget);
+    expect(find.text('Collection code'), findsOneWidget);
     final inbox = (await sender.call('GET', '/me/notifications') as Map<String, dynamic>)['items'] as List;
     expect(inbox.any((n) => '${n['kind']}' == 'parcel.ready'), isTrue, reason: "the sender's inbox has the ready message");
     expect(inbox.toString(), isNot(contains(code)), reason: 'notifications never carry the code');

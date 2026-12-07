@@ -207,7 +207,7 @@ class _GroupScreenState extends ConsumerState<GroupScreen> {
                           padding: const EdgeInsets.all(14),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Row(children: [
-                              Expanded(child: Text(v.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+                              Expanded(child: Text(v.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))),
                               Icon(Icons.person_outline, size: 15, color: c.fgMuted),
                               Text(' ${v.seats}', style: TextStyle(color: c.fgMuted)),
                             ]),
@@ -228,7 +228,7 @@ class _GroupScreenState extends ConsumerState<GroupScreen> {
                                   if (_quoting || _quotes[v.id] == null)
                                     const Padding(padding: EdgeInsets.only(top: 6), child: SizedBox(width: 70, child: LinearProgressIndicator()))
                                   else
-                                    Text(inr(_quotes[v.id]!.total), style: TextStyle(color: c.accent, fontWeight: FontWeight.w700, fontSize: 19)),
+                                    Text(inr(_quotes[v.id]!.total), style: TextStyle(color: c.accent, fontWeight: FontWeight.w600, fontSize: 19)),
                                 ]),
                               ),
                               FilterChip(
@@ -271,7 +271,7 @@ class _GroupScreenState extends ConsumerState<GroupScreen> {
                         dataRowMaxHeight: 40,
                         columns: [
                           const DataColumn(label: Text('')),
-                          for (final v in comparing) DataColumn(label: Text(v.name, style: const TextStyle(fontWeight: FontWeight.w700))),
+                          for (final v in comparing) DataColumn(label: Text(v.name, style: const TextStyle(fontWeight: FontWeight.w600))),
                         ],
                         rows: [
                           for (final (label, f) in <(String, String Function(TravelVehicle))>[

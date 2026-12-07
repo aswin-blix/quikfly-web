@@ -244,7 +244,7 @@ class _CarCard extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.all(14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(car.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+            Text(car.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
             const SizedBox(height: 4),
             Text('${car.seats} seats · ${car.transmission} · ${car.fuel}', style: TextStyle(color: c.fgMuted, fontSize: 12.5)),
             const SizedBox(height: 8),
@@ -254,7 +254,7 @@ class _CarCard extends StatelessWidget {
             Row(children: [
               Expanded(
                 child: Text.rich(TextSpan(children: [
-                  TextSpan(text: inr(car.pricePerHour), style: TextStyle(color: c.accent, fontWeight: FontWeight.w700, fontSize: 18)),
+                  TextSpan(text: inr(car.pricePerHour), style: TextStyle(color: c.accent, fontWeight: FontWeight.w600, fontSize: 18)),
                   TextSpan(text: ' /hr', style: TextStyle(color: c.fgMuted)),
                   if (!trip.self) TextSpan(text: '  + driver ${inr(car.driverPerDay)}/day', style: TextStyle(color: c.fgMuted, fontSize: 12)),
                 ])),
@@ -356,7 +356,7 @@ class _RentDetailScreenState extends ConsumerState<RentDetailScreen> {
     final c = context.qf;
     final settings = ref.watch(configProvider).value?.settings ?? const Settings({});
     Widget group<T>(String title, T value, ValueChanged<T> on, List<(T, String, String, String)> options) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(title.toUpperCase(), style: TextStyle(color: c.fgMuted, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1)),
+          Text(title, style: TextStyle(color: c.fgMuted, fontSize: 12.5, fontWeight: FontWeight.w500)),
           const SizedBox(height: 8),
           for (final (v, label, sub, badge) in options)
             Padding(
@@ -434,7 +434,7 @@ class _RentDetailScreenState extends ConsumerState<RentDetailScreen> {
         ]),
         Panel(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t.self ? 'Documents needed' : 'Your chauffeur', style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(t.self ? 'Documents needed' : 'Your chauffeur', style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
             for (final x in t.self
                 ? settings.rentDocuments
@@ -445,7 +445,7 @@ class _RentDetailScreenState extends ConsumerState<RentDetailScreen> {
                   ])
               Text('•  $x', style: TextStyle(color: c.fgSoft)),
             const SizedBox(height: 10),
-            const Text('Features', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text('Features', style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
             for (final f in [...car.features, 'Sanitised before every trip', settings.rentRoadsideAssistance ? '24×7 roadside assistance' : 'Breakdown help: call ${settings.companyPhone}'])
               Text('•  $f', style: TextStyle(color: c.fgSoft)),
@@ -469,7 +469,7 @@ class _RentDetailScreenState extends ConsumerState<RentDetailScreen> {
                 const Spacer(),
                 if (_live.loading) const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
                 const SizedBox(width: 8),
-                Text(inr(_live.quote!.total), style: TextStyle(color: c.accent, fontSize: 22, fontWeight: FontWeight.w700)),
+                Text(inr(_live.quote!.total), style: TextStyle(color: c.accent, fontSize: 22, fontWeight: FontWeight.w600)),
               ]),
             ],
             const SizedBox(height: 12),

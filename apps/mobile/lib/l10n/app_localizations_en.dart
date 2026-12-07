@@ -468,7 +468,7 @@ class LEn extends L {
 
   @override
   String loginWelcomeBack(Object name) {
-    return 'Welcome back, $name!';
+    return 'Welcome back, $name';
   }
 
   @override
@@ -482,7 +482,7 @@ class LEn extends L {
 
   @override
   String loginWelcomeNew(Object name) {
-    return 'Welcome to QuikFly, $name!';
+    return 'Welcome to QuikFly, $name';
   }
 
   @override

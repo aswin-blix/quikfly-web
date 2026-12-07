@@ -177,7 +177,7 @@ class PushNotifier extends Notifier<PushState> {
         // 6 s like any notification banner; the row stays in the inbox.
         persist: false,
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(n.title ?? 'QuikFly', style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(n.title ?? 'QuikFly', style: const TextStyle(fontWeight: FontWeight.w600)),
           if ((n.body ?? '').isNotEmpty) Text(n.body!, maxLines: 2, overflow: TextOverflow.ellipsis),
         ]),
         action: SnackBarAction(label: 'View', onPressed: () => _open(m.data)),

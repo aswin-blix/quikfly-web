@@ -468,7 +468,7 @@ class LHi extends L {
 
   @override
   String loginWelcomeBack(Object name) {
-    return 'फिर से स्वागत है, $name!';
+    return 'फिर से स्वागत है, $name';
   }
 
   @override
@@ -482,7 +482,7 @@ class LHi extends L {
 
   @override
   String loginWelcomeNew(Object name) {
-    return 'QuikFly में आपका स्वागत है, $name!';
+    return 'QuikFly में आपका स्वागत है, $name';
   }
 
   @override

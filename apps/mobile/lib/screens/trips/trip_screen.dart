@@ -44,13 +44,13 @@ class TripScreen extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(b.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                        Text(b.title, style: const TextStyle(fontWeight: FontWeight.w600)),
                         if (b.subtitle.isNotEmpty) Text(b.subtitle, style: TextStyle(color: c.fgMuted, fontSize: 12.5)),
                         Text('${dateTime(bookingWhen(b))} · ${b.parcelState != null ? parcelStateLabel(b.parcelState!) : statusLabel(b.status)}', style: TextStyle(color: c.fgSubtle, fontSize: 12)),
                       ]),
                     ),
                     Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Text(inr(b.amount), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      Text(inr(b.amount), style: const TextStyle(fontWeight: FontWeight.w600)),
                       if (b.status != BookingStatus.cancelled)
                         TextButton(onPressed: () => context.push('/invoice/${b.id}'), child: const Text('Invoice')),
                     ]),

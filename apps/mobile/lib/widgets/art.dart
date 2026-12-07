@@ -7,7 +7,7 @@ Color hueColor(double hue, {double s = 0.62, double l = 0.42}) => HSLColor.fromA
 LinearGradient hueGradient(double hue) => LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [hueColor(hue, l: 0.46), hueColor(hue + 28, l: 0.26)],
+      colors: [hueColor(hue, s: 0.45, l: 0.38), hueColor(hue, s: 0.45, l: 0.26)],
     );
 
 /// Icon for a holiday theme.
