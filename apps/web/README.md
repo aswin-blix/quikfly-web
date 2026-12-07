@@ -8,7 +8,7 @@ The customer website for all six QuikFly services. All data and every price come
 
 | Route | What it does | Pattern borrowed from |
 |---|---|---|
-| `/` | Hero with a booking widget for every service, service cards (one tile per service; the old "six ways to move" carousel repeated them and was removed), count-up stats, offers, popular bus routes, trending holidays, safety, testimonials, Android app download (direct APK from GitHub Releases; footer has the same link), FAQ | Uber (booking form in the hero), Rapido (big service tiles) |
+| `/` | Hero with a booking widget for every service (the Rides tab previews the route on the demo city map: `CityMap preview`, always the demo map, still), service cards (one tile per service; the old "six ways to move" carousel repeated them and was removed), offers, popular bus routes (drawn with the route line: green pickup dot, dotted gold line, gold drop pin), trending holidays, safety, Android app download (direct APK from GitHub Releases; footer has the same link), FAQ | Uber (booking form in the hero), Rapido (big service tiles) |
 | `/bike-taxi`, `/cab` | Pickup/drop → fare per vehicle type → driver search → live tracking with ride OTP → rating; plus ride options, fare rates and FAQ Women riders (profile gender female) also see women-only types such as Bike Pink, marked "Women only", with a woman captain; rides share themselves with emergency contacts per Account → Safety (off / night / every ride), and a rider's own ride PIN replaces the OTP. With live captains on (`featureLiveDrivers`), a ride-now ride goes to a real captain: "Finding your captain" (polled every 3 s), paid only once one accepts, then the captain on the way / at the pickup / on the trip / done as the API reports them; a captain giving it back searches again (cancel is free then); no captain shows the API's message; a fall back to a simulated captain is labelled. The website sends `LIVE_CLIENT_ACCEPT` (`rides=live`). The mock API is always simulated. | Uber / Ola / Rapido |
 | `/bus` | Route search with swap, quick date chips, popular routes, offers | redBus |
 | `/bus/search` | 7-day date strip, filter sidebar (departure time, AC/sleeper, max price, rating, operator), sort, expandable seat map with boarding/dropping points | redBus |
@@ -40,7 +40,7 @@ Demo login OTP: **1234**. Demo coupons are listed on `/offers`.
 
 ## Motion
 
-- **GSAP** (`src/lib/gsap.ts`, `src/components/motion.tsx`): SplitText headline reveals, the hero plane flying along an SVG route (MotionPath), ScrollTrigger scroll reveals, parallax, count-up numbers, marquees and confetti on the confirmation page.
+- **GSAP** (`src/lib/gsap.ts`, `src/components/motion.tsx`): ScrollTrigger scroll reveals, parallax, marquees and confetti on the confirmation page. The home page uses none of these since 2026-12-07: its only motion is one short fade and rise of the hero (no looping, tilting, magnetic or scroll-linked effects there; see docs/decisions.md).
 - **Framer Motion**: page transitions (`app/template.tsx`), shared-layout tab and segment indicators (`layoutId`), step changes in the ride and checkout flows, the expandable seat map, modals and sheets, magnetic buttons and toasts.
 - `prefers-reduced-motion` is respected: GSAP effects are skipped and Framer uses `reducedMotion="user"`.
 
@@ -67,7 +67,7 @@ The header has a sun/moon toggle. The first visit follows the device setting; on
   | Solid brand fills | `bg-brand` with `text-on-brand` (same gold in both themes) |
   | Status | `text-success`, `text-danger`, `text-warning`, `text-highlight` |
 
-- `src/styles/components.css` holds the shared classes (`.panel`, `.btn-gold`, `.gold-border`, `.field`, `.label`, `.chip`, `.skeleton`); `src/styles/animations.css` holds keyframes.
+- `src/styles/components.css` holds the shared classes (`.panel`, `.btn-gold`, `.gold-border`, `.field`, `.label`, `.chip`, `.skeleton`); `src/styles/animations.css` holds keyframes. Since 2026-12-07 they are flat: `.gold-text` is the solid accent (no gradient text), `.btn-gold` is solid brand gold with no glow, `.panel` and `.gold-border` are a plain surface with the hairline border, `.label` is sentence case. Headings (`font-display`) are Outfit at weight 500; there is no gradient, glow or second heading font to add back.
 - **`.on-media`** pins a subtree to the dark palette. Put it on any container whose content sits on a photo or always-dark artwork (card image badges, holiday tiles, the phone mock-up) so the text stays light in both themes.
 - The demo map (`CityMap.tsx`) reads its own `--map-*` tokens. The holiday illustrations (`SceneArt.tsx`) are artwork and keep fixed colours.
 - Theme logic is in `src/lib/theme.ts` (no React), React state in `components/ThemeProvider.tsx` (`useTheme()`), and the button in `components/ThemeToggle.tsx`. If you change `--bg`, update `THEME_COLORS` in `theme.ts` to match (browser chrome colour).
