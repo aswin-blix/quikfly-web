@@ -12,6 +12,7 @@ import { useServiceOn } from "./ServiceGate";
 import type { ServiceKey, TourTheme } from "@quikfly/shared";
 import { GoldButton, Segmented } from "./ui";
 import { useConfig } from "./ConfigProvider";
+import { CityMap, PREVIEW_ASPECT } from "./CityMap";
 
 type Tab = "ride" | "bus" | "tours" | "rent" | "rentals";
 const TABS: [Tab, ServiceKey, string][] = [["ride", "car", "Rides"], ["bus", "bus", "Bus"], ["tours", "tours", "Holidays"], ["rent", "rent", "Rent a Car"], ["rentals", "rentals", "Group"]];
@@ -24,22 +25,22 @@ export function BookingWidget() {
   const tab = tabs.some(([k]) => k === picked) ? picked : tabs[0]?.[0];
   if (!tab) return null;
   return (
-    <div className="panel gold-border p-2 shadow-[0_40px_120px_-40px_var(--accent-glow)]">
+    <div className="panel p-2">
       <div className="flex overflow-x-auto scrollbar-thin gap-1 p-1" role="tablist">
         {tabs.map(([k, sk, label]) => {
           const s = SERVICES.find((x) => x.key === sk)!;
           return (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-              className={cx("relative flex-1 min-w-[62px] sm:min-w-[84px] flex flex-col items-center gap-1 py-2.5 rounded-xl text-xs font-medium transition-colors", tab === k ? "text-gold" : "text-muted hover:text-strong")}>
-              {tab === k && <motion.span layoutId="widget-tab" className="absolute inset-0 rounded-xl bg-gold/10 border border-gold/30" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
-              <s.icon size={20} className="relative" /><span className="relative">{label}</span>
+              className={cx("relative flex-1 min-w-[62px] sm:min-w-[84px] flex flex-col items-center gap-1 py-2.5 rounded-lg text-xs transition-colors", tab === k ? "text-strong font-medium" : "text-muted hover:text-strong")}>
+              {tab === k && <motion.span layoutId="widget-tab" className="absolute inset-0 rounded-lg bg-smoke" transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }} />}
+              <s.icon size={18} strokeWidth={1.5} className="relative" /><span className="relative">{label}</span>
             </button>
           );
         })}
       </div>
       <div className="p-4 sm:p-5 min-h-[248px]">
         <AnimatePresence mode="wait">
-          <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+          <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}>
             {tab === "ride" && <RideForm />}
             {tab === "bus" && <BusForm />}
             {tab === "tours" && <ToursForm />}
@@ -61,6 +62,7 @@ function RideForm() {
   const kind = kinds.some(([k]) => k === picked) ? picked : kinds[0][0];
   const [from, setFrom] = useState("p3");
   const [to, setTo] = useState("p2");
+  const pickup = PLACES.find((p) => p.id === from), drop = PLACES.find((p) => p.id === to);
   return (
     <div className="space-y-3">
       {kinds.length > 1 && <Segmented id="ride-kind" value={kind} onChange={setKind} options={kinds.map(([k, l]) => [k, l] as [typeof k, string])} />}
@@ -68,7 +70,15 @@ function RideForm() {
         <Select label="Pickup" icon={<MapPin size={16} className="text-success" />} value={from} onChange={setFrom} options={PLACES.map((p) => [p.id, p.name])} />
         <Select label="Drop" icon={<Navigation size={16} className="text-gold" />} value={to} onChange={setTo} options={PLACES.filter((p) => p.id !== from).map((p) => [p.id, p.name])} />
       </div>
-      <GoldButton className="w-full sm:w-auto" onClick={() => nav.push(`/${kind === "bike" ? "bike-taxi" : "cab"}${qs({ from, to })}`)}>See fares <ArrowRight size={18} /></GoldButton>
+      {pickup && drop && (
+        <div style={{ aspectRatio: PREVIEW_ASPECT }}>
+          <CityMap preview pickup={pickup} drop={drop} showRoute kind={kind === "bike" ? "bike" : "car"} />
+        </div>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <GoldButton className="w-full sm:w-auto" onClick={() => nav.push(`/${kind === "bike" ? "bike-taxi" : "cab"}${qs({ from, to })}`)}>See fares <ArrowRight size={18} /></GoldButton>
+        {pickup && drop && <p className="text-xs text-subtle">Demo city map</p>}
+      </div>
     </div>
   );
 }
@@ -83,7 +93,7 @@ function BusForm() {
     <div className="space-y-3">
       <div className="grid sm:grid-cols-[1fr_auto_1fr] gap-3 items-end">
         <Select label="From" value={from} onChange={setFrom} options={CITIES.map((c) => [c, c])} />
-        <motion.button whileTap={{ rotate: 180 }} onClick={() => { setFrom(to); setTo(from); }} aria-label="Swap cities"
+        <motion.button whileTap={{ rotate: 180 }} transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }} onClick={() => { setFrom(to); setTo(from); }} aria-label="Swap cities"
           className="hidden sm:grid w-10 h-10 mb-1 rounded-full border border-line place-items-center hover:border-gold"><ArrowLeftRight size={16} /></motion.button>
         <Select label="To" value={to} onChange={setTo} options={CITIES.filter((c) => c !== from).map((c) => [c, c])} />
       </div>

@@ -4,6 +4,7 @@
 import { useCallback, useState } from "react";
 import type { Place } from "@quikfly/shared";
 import { useConfig } from "@/components/ConfigProvider";
+import { cx } from "@/lib/format";
 import { googleMapOn } from "@/lib/maps";
 import { GoogleCityMap } from "./GoogleCityMap";
 
@@ -51,18 +52,33 @@ function control(a: Pt, b: Pt): Pt {
 type MapProps = {
   pickup?: Place | null; drop?: Place | null; stops?: Place[]; vehicle?: Pt | null; vehicleFrom?: Pt | null;
   showRoute?: boolean; searching?: boolean; kind?: "bike" | "car";
+  /** A small, still preview of the route (the home page's booking widget): always the demo map, framed on the
+   *  route, no animation. Its container sets the size. */
+  preview?: boolean;
 };
+
+/** Width ÷ height of the preview frame; the container should use the same aspect ratio. */
+export const PREVIEW_ASPECT = 2.6;
 
 export function CityMap(props: MapProps) {
   const config = useConfig();
   // If Google's script fails to load (offline, blocked key), fall back to the demo map.
   const [failed, setFailed] = useState(false);
   const onFail = useCallback(() => setFailed(true), []);
-  if (googleMapOn(config?.settings) && !failed) return <GoogleCityMap {...props} onFail={onFail} />;
+  if (!props.preview && googleMapOn(config?.settings) && !failed) return <GoogleCityMap {...props} onFail={onFail} />;
   return <DemoCityMap {...props} />;
 }
 
-function DemoCityMap({ pickup, drop, stops = [], vehicle, vehicleFrom, showRoute, searching, kind = "car" }: MapProps) {
+/** The preview's viewBox: the full map width, cropped vertically around the route (wider if the route is tall). */
+function previewBox(a: Pt, b: Pt): string {
+  const margin = 10; // room for the pins' labels above and below
+  const top = Math.min(a.y, b.y) - margin, bottom = Math.max(a.y, b.y) + margin;
+  const w = Math.max(100, (bottom - top) * PREVIEW_ASPECT), h = w / PREVIEW_ASPECT;
+  const y = Math.min(Math.max((top + bottom) / 2 - h / 2, 0), Math.max(0, 100 - h));
+  return `${50 - w / 2} ${y} ${w} ${h}`;
+}
+
+function DemoCityMap({ pickup, drop, stops = [], vehicle, vehicleFrom, showRoute, searching, kind = "car", preview }: MapProps) {
   const PLACES = useConfig()?.places ?? [];
   // The route as one path: a curved leg from each point to the next (pickup → stops → drop).
   const routeD = pickup && drop
@@ -74,8 +90,8 @@ function DemoCityMap({ pickup, drop, stops = [], vehicle, vehicleFrom, showRoute
     : null;
   const onRoute = (id: string) => pickup?.id === id || drop?.id === id || stops.some((s) => s.id === id);
   return (
-    <div className="relative w-full h-full min-h-[320px] overflow-hidden rounded-[1.25rem] border border-line bg-[var(--map-bg)]">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 w-full h-full">
+    <div className={cx("relative w-full h-full overflow-hidden border border-line bg-[var(--map-bg)]", preview ? "rounded-lg" : "min-h-[320px] rounded-[1.25rem]")}>
+      <svg viewBox={preview && pickup && drop ? previewBox(pickup, drop) : "0 0 100 100"} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 w-full h-full">
         <defs>
           <pattern id="grid" width="6" height="6" patternUnits="userSpaceOnUse">
             <path d="M6 0H0V6" fill="none" stroke="var(--map-grid)" strokeWidth="0.35" />
@@ -85,7 +101,7 @@ function DemoCityMap({ pickup, drop, stops = [], vehicle, vehicleFrom, showRoute
           </linearGradient>
           <filter id="glow"><feGaussianBlur stdDeviation="0.8" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
         </defs>
-        <rect width="100" height="100" fill="url(#grid)" />
+        <rect x="-100" y="-100" width="300" height="300" fill="url(#grid)" />
         {/* Bay of Bengal */}
         <path d="M88 0 C 86 20, 90 35, 87 50 S 92 80, 95 100 L100 100 L100 0 Z" fill="url(#sea)" />
         {/* Parks */}
@@ -115,7 +131,7 @@ function DemoCityMap({ pickup, drop, stops = [], vehicle, vehicleFrom, showRoute
         {routeD && showRoute && (
           <>
             <path d={routeD} stroke="var(--accent)" strokeOpacity="0.25" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-            <path d={routeD} stroke="var(--accent)" strokeWidth="0.8" fill="none" strokeDasharray="2 2" className="route-dash" strokeLinecap="round" filter="url(#glow)" />
+            <path d={routeD} stroke="var(--accent)" strokeWidth="0.8" fill="none" strokeDasharray="2 2" className={preview ? undefined : "route-dash"} strokeLinecap="round" filter={preview ? undefined : "url(#glow)"} />
           </>
         )}
         {/* Stops: numbered pins */}
@@ -155,7 +171,7 @@ function DemoCityMap({ pickup, drop, stops = [], vehicle, vehicleFrom, showRoute
           </g>
         )}
       </svg>
-      <div className="absolute left-3 bottom-3 text-[10px] text-muted bg-ink/70 px-2 py-1 rounded-md">Demo map · Chennai</div>
+      {!preview && <div className="absolute left-3 bottom-3 text-[10px] text-muted bg-ink/70 px-2 py-1 rounded-md">Demo map · Chennai</div>}
     </div>
   );
 }
