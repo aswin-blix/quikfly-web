@@ -128,7 +128,7 @@ function TabContent({ tab, active }: { tab: Tab; active: boolean }) {
           ? <span className="relative w-6 h-6 rounded-full btn-gold grid place-items-center text-[11px]">{tab.avatar}</span>
           : <Icon size={22} strokeWidth={active ? 2.3 : 1.8} className="relative" />}
         {!!tab.badge && (
-          <span className="absolute top-0 right-2.5 min-w-4 h-4 px-1 rounded-full bg-brand text-on-brand text-[10px] font-bold grid place-items-center"
+          <span className="absolute top-0 right-2.5 min-w-4 h-4 px-1 rounded-full bg-brand text-on-brand text-[10px] font-semibold grid place-items-center"
             aria-label={t("navUpcoming", { count: tab.badge })}>{tab.badge}</span>
         )}
       </span>

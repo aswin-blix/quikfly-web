@@ -86,6 +86,17 @@ export function SectionTitle({ eyebrow, title, sub, center }: { eyebrow: string;
   );
 }
 
+/** The route signature: green pickup dot, dashed gold line, gold drop square. */
+export function RouteLine({ className }: { className?: string }) {
+  return (
+    <span aria-hidden className={cx("relative h-2 flex items-center", className)}>
+      <span className="w-2 h-2 rounded-full bg-success shrink-0" />
+      <span className="flex-1 border-t border-dashed border-gold mx-1" />
+      <span className="w-2 h-2 rounded-[2px] bg-gold shrink-0" />
+    </span>
+  );
+}
+
 export function Breadcrumbs({ items }: { items: [string, string?][] }) {
   return (
     <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-xs text-subtle flex-wrap">

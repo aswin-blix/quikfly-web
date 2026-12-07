@@ -7,7 +7,7 @@ import {
 import { BookingWidget } from "@/components/BookingWidget";
 import { Logo } from "@/components/Logo";
 import { SceneArt } from "@/components/SceneArt";
-import { Accordion, GhostLink, SectionTitle } from "@/components/ui";
+import { Accordion, GhostLink, RouteLine, SectionTitle } from "@/components/ui";
 import { inr, todayISO } from "@/lib/format";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { Link, qs } from "@/lib/nav";
@@ -161,15 +161,6 @@ function Popular() {
 }
 
 /** QuikFly's route line: pickup dot, dotted gold line, drop pin. Used wherever a trip from A to B is listed. */
-function RouteLine() {
-  return (
-    <span aria-hidden className="relative h-2 flex items-center">
-      <span className="w-2 h-2 rounded-full bg-success shrink-0" />
-      <span className="flex-1 border-t border-dashed border-gold mx-1" />
-      <span className="w-2 h-2 rounded-[2px] bg-gold shrink-0" />
-    </span>
-  );
-}
 
 function Safety() {
   const items: [typeof ShieldCheck, string, string][] = [

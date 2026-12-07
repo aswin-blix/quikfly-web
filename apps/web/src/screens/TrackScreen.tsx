@@ -100,7 +100,7 @@ export function TrackScreen() {
           {!cancelled && (
             <div className="panel p-4">
               <div className="h-1.5 rounded-full bg-line overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-gold-deep to-gold" style={{ width: `${bar * 100}%` }} />
+                <div className="h-full bg-gold" style={{ width: `${bar * 100}%` }} />
               </div>
               <div className="flex justify-between text-xs text-subtle mt-2"><span>Driver assigned</span><span>Picked up</span><span>Arrived</span></div>
             </div>
@@ -112,7 +112,7 @@ export function TrackScreen() {
               <p className="font-semibold text-strong">{ride.driver.name}</p>
               <p className="text-xs text-muted flex items-center gap-1"><Star size={12} className="fill-gold text-gold" />{ride.driver.rating} · {ride.driver.vehicle}</p>
             </div>
-            <p className="font-mono font-bold bg-white text-on-brand border border-line px-2 py-1 rounded text-sm">{ride.driver.plate}</p>
+            <p className="font-mono font-semibold bg-white text-on-brand border border-line px-2 py-1 rounded text-sm">{ride.driver.plate}</p>
           </div>}
           <div className="panel p-4 text-sm space-y-2">
             <p className="flex gap-2"><MapPin size={16} className="text-success shrink-0" />{ride.pickup.name}</p>

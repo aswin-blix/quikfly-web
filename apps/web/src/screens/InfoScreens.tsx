@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useMemo, useState } from "react";
 import { BadgeCheck, BadgePercent, Banknote, CarTaxiFront, CircleCheck, Clock, ClipboardList, Copy, Download, Eye, Handshake, Headphones, LayoutGrid, Mail, MapPin, MessageCircle, Navigation, Phone, PhoneCall, Search, ShieldCheck, Smartphone, ThumbsUp, UserPlus, Volume2 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
-import { Reveal, Tilt } from "@/components/motion";
 import { Accordion, Empty, GhostLink, PageHeader } from "@/components/ui";
 import { inr } from "@/lib/format";
 import { Link } from "@/lib/nav";
@@ -42,8 +41,7 @@ export function OffersScreen() {
               const Icon = s?.icon ?? LayoutGrid;
               return (
                 <motion.div key={o.id} layout initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }}>
-                  <Tilt max={6}>
-                    <div className="relative rounded-2xl overflow-hidden border border-line p-6 h-full" style={{ background: `radial-gradient(120% 90% at 100% 0%, hsl(${o.hue} 70% 40% / .35), transparent 60%), var(--surface)` }}>
+                    <div className="panel p-6 h-full">
                       <div className="flex items-center justify-between"><span className="label flex items-center gap-1.5"><Icon size={14} />{s?.action ?? t("navAllServices")}</span><BadgePercent className="text-gold" /></div>
                       <p className="font-display text-2xl mt-4 leading-tight">{o.title}</p>
                       <p className="text-sm text-muted mt-2">{o.description}</p>
@@ -53,7 +51,6 @@ export function OffersScreen() {
                         <Link href={s?.href ?? "/"} className="text-sm text-soft hover:text-gold">{s ? "Book now" : "See services"} →</Link>
                       </div>
                     </div>
-                  </Tilt>
                 </motion.div>
               );
             })}
@@ -88,7 +85,7 @@ export function PartnerScreen() {
       <PageHeader crumbs={[["Home", "/"], ["Become a partner"]]} title="Put your vehicle on QuikFly" icon={<Handshake className="text-gold" size={36} />}
         sub="Cab, auto, tempo traveller or bus owners apply here or in the QuikFly Partner app, get approved, and run their vehicle on QuikFly trips." />
       <section className="max-w-7xl mx-auto px-4 grid lg:grid-cols-2 gap-6 items-start">
-        <Reveal>
+        <div>
           <div className="panel p-6 sm:p-8">
             <p className="label !text-gold">How it works</p>
             <ol className="mt-5 space-y-5">
@@ -110,8 +107,8 @@ export function PartnerScreen() {
               </div>
             </div>
           </div>
-        </Reveal>
-        <Reveal delay={0.1}>
+        </div>
+        <div>
           <div className="panel p-6 sm:p-8">
             <p className="label !text-gold">Keep these ready</p>
             <ul className="mt-4 space-y-2.5">
@@ -133,7 +130,7 @@ export function PartnerScreen() {
               )}
             </div>
           </div>
-        </Reveal>
+        </div>
       </section>
     </>
   );
@@ -176,7 +173,7 @@ export function CaptainScreen() {
           </div>
         )}
         <div className="grid lg:grid-cols-2 gap-6 items-start">
-          <Reveal>
+          <div>
             <div className="panel p-6 sm:p-8">
               <p className="label !text-gold">What you get</p>
               <ul className="mt-5 space-y-5">
@@ -191,8 +188,8 @@ export function CaptainScreen() {
               <div className="flex flex-wrap gap-2">{CAPTAIN_VEHICLE_TYPES.map((t) => <span key={t} className="chip !text-xs">{VENDOR_VEHICLE_LABEL[t]}</span>)}</div>
               <p className="text-sm text-muted mt-4">Each trip&apos;s earning goes to your vehicle&apos;s owner, as agreed with QuikFly. The app shows you every fare and the cash you hold.</p>
             </div>
-          </Reveal>
-          <Reveal delay={0.1}>
+          </div>
+          <div>
             <div className="panel p-6 sm:p-8">
               <p className="label !text-gold">Get started</p>
               <ol className="mt-5 space-y-5">
@@ -224,7 +221,7 @@ export function CaptainScreen() {
                 <p className="text-sm text-muted mt-4 flex gap-2"><ShieldCheck size={16} className="text-gold shrink-0 mt-0.5" /><span>How Captain uses your location and trips: <Link href="/privacy#captain" className="text-gold">captain privacy notice</Link>.</span></p>
               </div>
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
     </>
@@ -268,12 +265,12 @@ export function HelpScreen() {
         </div>
         <aside className="space-y-3">
           {contacts.map(({ icon: Icon, label, value, href }, i) => (
-            <Reveal key={label} delay={i * 0.08}>
+            <div key={label}>
               <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="panel p-5 flex items-center gap-4 hover:border-gold/50 transition-colors">
                 <span className="w-11 h-11 rounded-xl bg-gold/10 text-gold grid place-items-center shrink-0"><Icon size={20} /></span>
                 <div className="min-w-0"><p className="text-sm text-muted">{label}</p><p className="font-semibold break-words">{value}</p></div>
               </a>
-            </Reveal>
+            </div>
           ))}
           <div className="panel p-5">
             <h2 className="font-display text-lg text-strong flex items-center gap-2"><PhoneCall size={18} className="text-gold" /> Request a callback</h2>
@@ -292,7 +289,7 @@ export function HelpScreen() {
 export function NotFoundScreen() {
   return (
     <div className="max-w-xl mx-auto px-4 py-24 text-center">
-      <motion.p initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring" }} className="font-display text-8xl gold-text">404</motion.p>
+      <p className="font-display text-8xl text-gold tabular-nums">404</p>
       <p className="text-xl mt-4">Looks like this road doesn&apos;t exist.</p>
       <p className="text-muted mt-2">Let&apos;s get you back on route.</p>
       <div className="flex justify-center gap-3 mt-8"><Link href="/" className="btn-gold rounded-xl px-6 py-3">Go home</Link><GhostLink href="/help">Get help</GhostLink></div>

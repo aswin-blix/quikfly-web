@@ -53,7 +53,7 @@ export function InvoiceScreen() {
             <p className="paper-muted">GSTIN {settings.companyGstin}</p>
           </div>
           <div className="text-right">
-            <p className="text-lg font-bold uppercase tracking-wide">Tax invoice</p>
+            <p className="text-lg font-semibold">Tax invoice</p>
             <p className="paper-muted mt-2">Invoice no. <span className="font-mono">INV-{booking.id}</span></p>
             <p className="paper-muted">Date {prettyDateTime(booking.createdAt)}</p>
             <p className="paper-muted">Booking {booking.id}</p>
@@ -62,13 +62,13 @@ export function InvoiceScreen() {
 
         <section className="grid sm:grid-cols-2 gap-6 py-6 border-b paper-line">
           <div>
-            <p className="text-xs uppercase tracking-wide paper-muted">Billed to</p>
+            <p className="text-xs paper-muted">Billed to</p>
             <p className="font-semibold mt-1">{inv.buyerGst?.name || user.name}</p>
             {inv.buyerGst && <p>GSTIN <span className="font-mono">{inv.buyerGst.gstin}</span></p>}
             <p className="paper-muted">{user.phone}{user.email ? ` · ${user.email}` : ""}</p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-wide paper-muted">Service</p>
+            <p className="text-xs paper-muted">Service</p>
             <p className="font-semibold mt-1">{svc.action}: {booking.title}</p>
             <p className="paper-muted">{booking.subtitle}</p>
           </div>
@@ -91,7 +91,7 @@ export function InvoiceScreen() {
             <tr><td className="py-1.5 paper-muted">Taxable value</td><td className="py-1.5 text-right tabular-nums">{inr2(inv.taxable)}</td></tr>
             <tr><td className="py-1.5 paper-muted">CGST @ {inv.rate / 2}%</td><td className="py-1.5 text-right tabular-nums">{inr2(inv.cgst)}</td></tr>
             <tr><td className="py-1.5 paper-muted">SGST @ {inv.rate / 2}%</td><td className="py-1.5 text-right tabular-nums">{inr2(inv.sgst)}</td></tr>
-            <tr className="border-t paper-line text-base font-bold"><td className="pt-3">Total (incl. GST)</td><td className="pt-3 text-right tabular-nums">{inr2(inv.total)}</td></tr>
+            <tr className="border-t paper-line text-base font-semibold"><td className="pt-3">Total (incl. GST)</td><td className="pt-3 text-right tabular-nums">{inr2(inv.total)}</td></tr>
           </tbody>
         </table>
         <p className="paper-muted mt-2">Paid via {booking.payment.toUpperCase()} · Status: {booking.status}</p>

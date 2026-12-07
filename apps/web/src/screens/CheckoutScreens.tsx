@@ -9,7 +9,6 @@ import { TweenNumber } from "@/components/motion";
 import { Empty, GhostLink, GoldButton, Spinner } from "@/components/ui";
 import { api, DEMO_MODE } from "@/lib/api";
 import { cx, inr, prettyDateTime } from "@/lib/format";
-import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { Link, qs, useNav, useQuery } from "@/lib/nav";
 import { serviceByKey } from "@/lib/services";
 import { CREDITS_LINE, DEPOSIT_LINE, GSTIN_LINE, isQuickParcel, PARCEL_CANCELLABLE, PARCEL_STATE_LABEL, RIDE_SCHEDULE, cancelPolicyFor, creditsEarned, creditsUsable, formatLicence, minutesUntilStart, refundAmount, refundPercent, rescheduleError, rideCancelFee, seatCancelRefund, withTerms, type Booking, type BookingStatus, type PaymentMethod, type Traveller } from "@quikfly/shared";
@@ -147,7 +146,7 @@ export function CheckoutScreen() {
         <div className="mt-5 flex items-center gap-3 max-w-md">
           {[parcel ? "Parcel details" : "Traveller details", "Payment"].map((l, i) => (
             <div key={l} className="flex-1">
-              <div className="h-1.5 rounded-full bg-line overflow-hidden"><motion.div className="h-full bg-gradient-to-r from-gold-deep to-gold" initial={false} animate={{ width: step > i ? "100%" : "0%" }} transition={{ duration: 0.5 }} /></div>
+              <div className="h-1.5 rounded-full bg-line overflow-hidden"><motion.div className="h-full bg-gold" initial={false} animate={{ width: step > i ? "100%" : "0%" }} transition={{ duration: 0.5 }} /></div>
               <p className={cx("text-xs mt-2", step > i ? "text-gold" : "text-subtle")}>{i + 1}. {l}</p>
             </div>
           ))}
@@ -291,7 +290,7 @@ export function CheckoutScreen() {
                 )}
               </AnimatePresence>
               <div className="flex justify-between items-end pt-3 mt-2 border-t border-line">
-                <span className="font-semibold">Total</span><TweenNumber value={total} format={inr} className="text-2xl font-bold text-gold" />
+                <span className="font-semibold">Total</span><TweenNumber value={total} format={inr} className="text-2xl font-semibold text-gold" />
               </div>
               {earns > 0 && <p className="text-xs text-muted flex items-center gap-1.5 pt-1"><Coins size={13} className="text-gold shrink-0" />Earn {inr(earns)} QuikFly Credits when {parcel ? (parcel.request.mode === "city" ? "the parcel is delivered" : "the parcel is collected") : "this trip is completed"}.</p>}
             </div>
@@ -329,20 +328,8 @@ export function ConfirmedScreen() {
   const id = q.get("id");
   const { bookings } = useApp();
   const b = bookings.find((x) => x.id === id);
-  const ref = useRef<HTMLDivElement>(null);
   const settings = useSettings();
   const places = useConfig()?.places ?? [];
-
-  useGSAP(() => {
-    if (!b || prefersReducedMotion()) return;
-    const bits = gsap.utils.toArray<HTMLElement>(".confetti");
-    bits.forEach((el) => {
-      gsap.fromTo(el, { x: 0, y: 0, opacity: 1, rotate: 0, scale: gsap.utils.random(0.6, 1.2) }, {
-        x: gsap.utils.random(-260, 260), y: gsap.utils.random(-220, 140), rotate: gsap.utils.random(-360, 360), opacity: 0,
-        duration: gsap.utils.random(1.2, 2), ease: "power3.out", delay: 0.5,
-      });
-    });
-  }, { scope: ref, dependencies: [!!b] });
 
   const [waited, setWaited] = useState(false);
   useEffect(() => { const t = setTimeout(() => setWaited(true), 1500); return () => clearTimeout(t); }, []);
@@ -363,23 +350,22 @@ export function ConfirmedScreen() {
   const svc = serviceByKey(b.service);
 
   return (
-    <div ref={ref} className="max-w-2xl mx-auto px-4 pt-14 text-center relative">
+    <div className="max-w-2xl mx-auto px-4 pt-14 text-center relative">
       <div className="relative mx-auto w-28 h-28">
-        {[...Array(24)].map((_, i) => <span key={i} className="confetti absolute left-1/2 top-1/2 w-2 h-3 rounded-sm opacity-0" style={{ background: i % 3 ? "var(--brand)" : i % 2 ? "var(--brand-light)" : "var(--success)" }} />)}
         <motion.svg viewBox="0 0 100 100" className="w-28 h-28" initial="hidden" animate="show">
-          <motion.circle cx="50" cy="50" r="44" fill="none" stroke="var(--success)" strokeWidth="5" variants={{ hidden: { pathLength: 0 }, show: { pathLength: 1, transition: { duration: 0.6 } } }} />
+          <motion.circle cx="50" cy="50" r="44" fill="none" stroke="var(--success)" strokeWidth="5" variants={{ hidden: { pathLength: 0 }, show: { pathLength: 1, transition: { duration: 0.4 } } }} />
           <motion.path d="M30 52 L45 66 L72 38" fill="none" stroke="var(--success)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"
-            variants={{ hidden: { pathLength: 0 }, show: { pathLength: 1, transition: { duration: 0.4, delay: 0.55 } } }} />
+            variants={{ hidden: { pathLength: 0 }, show: { pathLength: 1, transition: { duration: 0.3, delay: 0.35 } } }} />
         </motion.svg>
       </div>
-      <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }} className="font-display text-3xl sm:text-4xl mt-6">Booking confirmed!</motion.h1>
-      <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }} className="text-muted mt-2">{isQuickParcel(b)
+      <h1 className="font-display text-3xl sm:text-4xl mt-6">Booking confirmed</h1>
+      <p className="text-muted mt-2">{isQuickParcel(b)
         ? "A captain is assigned. The pickup code is in My Trips, and the delivery code appears there once the captain has the parcel: pass it to the receiver (demo: no SMS sent)."
         : b.service === "parcel"
         ? "Hand it in before the cut-off below. When it's ready, the collection code appears in My Trips: pass it to the receiver (demo: no SMS sent)."
-        : "We've sent the details to your phone. Have a great trip!"}</motion.p>
+        : "We've sent the details to your phone."}</p>
 
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }}><PushCard context="booking" className="mt-6" /></motion.div>
+      <PushCard context="booking" className="mt-6" />
 
       <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1, type: "spring" }} className="panel gold-border text-left mt-8 overflow-hidden">
         <div className="flex items-center gap-3 p-5 border-b border-dashed border-line">
@@ -389,7 +375,7 @@ export function ConfirmedScreen() {
         </div>
         <dl className="p-5 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
           {b.lines.map(([k, v]) => <div key={k} className="contents"><dt className="text-subtle">{k}</dt><dd className="text-right min-w-0 break-words">{v}</dd></div>)}
-          <dt className="text-subtle border-t border-line pt-2">{b.payment === "cash" ? "To pay at pickup" : "Amount paid"}</dt><dd className="text-right font-bold text-gold border-t border-line pt-2">{inr(b.amount)}</dd>
+          <dt className="text-subtle border-t border-line pt-2">{b.payment === "cash" ? "To pay at pickup" : "Amount paid"}</dt><dd className="text-right font-semibold text-gold border-t border-line pt-2">{inr(b.amount)}</dd>
         </dl>
       </motion.div>
       {(() => {
@@ -559,7 +545,7 @@ export function BookingsScreen() {
                       <p className="text-[11px] text-subtle mt-1">{s.action} · {b.id} · {prettyDateTime(b.createdAt)}</p>
                     </div>
                     <div className="text-right">
-                      <p className="font-bold text-gold">{inr(b.amount)}</p>
+                      <p className="font-semibold text-gold">{inr(b.amount)}</p>
                       {!b.parcelState && <span className={cx("text-[11px] px-2 py-0.5 rounded-full capitalize", STATUS_STYLE[b.status])}>{b.status}</span>}
                     </div>
                     <motion.span animate={{ rotate: isOpen ? 180 : 0 }}><ChevronDown size={18} className="text-subtle" /></motion.span>
