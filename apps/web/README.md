@@ -40,8 +40,8 @@ Demo login OTP: **1234**. Demo coupons are listed on `/offers`.
 
 ## Motion
 
-- **GSAP** (`src/lib/gsap.ts`, `src/components/motion.tsx`): ScrollTrigger scroll reveals, parallax, marquees and confetti on the confirmation page. The home page uses none of these since 2026-12-07: its only motion is one short fade and rise of the hero (no looping, tilting, magnetic or scroll-linked effects there; see docs/decisions.md).
-- **Framer Motion**: page transitions (`app/template.tsx`), shared-layout tab and segment indicators (`layoutId`), step changes in the ride and checkout flows, the expandable seat map, modals and sheets, magnetic buttons and toasts.
+- **GSAP** (`src/lib/gsap.ts`, `src/components/motion.tsx`): `TweenNumber` for live prices and the home hero's one short fade and rise. Since 2026-12-07 no page uses scroll reveals, parallax, tilt, marquees or confetti, and no ScrollTrigger: content is visible at rest (docs/decisions.md).
+- **Framer Motion**: page transitions (`app/template.tsx`), shared-layout tab and segment indicators (`layoutId`), step changes in the ride and checkout flows, the expandable seat map, modals and sheets, and toasts.
 - `prefers-reduced-motion` is respected: GSAP effects are skipped and Framer uses `reducedMotion="user"`.
 
 ## Navigation
