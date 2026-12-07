@@ -61,7 +61,7 @@ class _Welcome extends StatelessWidget {
             Icon(icon, color: c.accent),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
               Text(text, style: TextStyle(color: c.fgMuted)),
             ])),
           ]),
@@ -172,10 +172,10 @@ class _FinishSetup extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             CircleAvatar(radius: 13, backgroundColor: done ? c.success : c.accent.withValues(alpha: 0.15),
-                child: done ? const Icon(Icons.check, size: 16, color: Colors.white) : Text('$n', style: TextStyle(color: c.accent, fontSize: 13, fontWeight: FontWeight.w700))),
+                child: done ? const Icon(Icons.check, size: 16, color: Colors.white) : Text('$n', style: TextStyle(color: c.accent, fontSize: 13, fontWeight: FontWeight.w600))),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
               Text(text, style: TextStyle(color: c.fgMuted)),
             ])),
           ]),
@@ -433,7 +433,7 @@ class _Today extends ConsumerWidget {
     final s = ref.watch(captainSummaryProvider).value;
     Widget stat(String label, String value, {Color? color}) => Expanded(
           child: Column(children: [
-            Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: color)),
+            Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: color)),
             const SizedBox(height: 2),
             Text(label, textAlign: TextAlign.center, style: TextStyle(color: c.fgMuted, fontSize: 12.5)),
           ]),

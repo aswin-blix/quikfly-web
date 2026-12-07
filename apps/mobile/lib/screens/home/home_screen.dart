@@ -174,7 +174,7 @@ class _ServiceTile extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s.action, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14), maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(s.action, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14), maxLines: 1, overflow: TextOverflow.ellipsis),
                 Text(s.tagline, style: TextStyle(color: c.fgMuted, fontSize: 11.5), maxLines: 1, overflow: TextOverflow.ellipsis),
               ]),
             ),
@@ -247,12 +247,12 @@ class TourTile extends ConsumerWidget {
                 ]),
                 const Spacer(),
                 Text(tour.title, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: onArt, fontWeight: FontWeight.w700, fontSize: 17, height: 1.2)),
+                    style: const TextStyle(color: onArt, fontWeight: FontWeight.w600, fontSize: 17, height: 1.2)),
                 const SizedBox(height: 2),
                 Text('${tour.location} · ${tour.nights}N/${tour.days}D', style: const TextStyle(color: onArtMuted, fontSize: 12.5)),
                 const SizedBox(height: 8),
                 Text.rich(TextSpan(children: [
-                  TextSpan(text: inr(tour.price), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                  TextSpan(text: inr(tour.price), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                   TextSpan(text: gst > 0 ? ' / person + GST' : ' / person', style: const TextStyle(fontSize: 12)),
                 ]), style: const TextStyle(color: onArt)),
               ]),

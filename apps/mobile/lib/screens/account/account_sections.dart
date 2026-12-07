@@ -353,7 +353,7 @@ class _Wallet extends ConsumerWidget {
                             leading: Icon(Icons.toll_outlined, color: gained ? c.accent : c.fgMuted),
                             title: Text(t.note),
                             subtitle: Text('${_creditKindLabel[t.kind] ?? t.kind} · ${dateTime(t.createdAt)}$left'),
-                            trailing: Text(inrSigned(t.amount), style: TextStyle(fontWeight: FontWeight.w700, color: gained ? c.accent : c.fg)),
+                            trailing: Text(inrSigned(t.amount), style: TextStyle(fontWeight: FontWeight.w600, color: gained ? c.accent : c.fg)),
                           );
                         }),
                       ],
@@ -379,7 +379,7 @@ class _Wallet extends ConsumerWidget {
                           title: Text(walletKindLabel[list[i].kind] ?? list[i].kind),
                           subtitle: Text([if (list[i].note.isNotEmpty) list[i].note, dateTime(list[i].createdAt)].join(' · ')),
                           trailing: Text(inrSigned(list[i].amount),
-                              style: TextStyle(fontWeight: FontWeight.w700, color: list[i].amount >= 0 ? c.success : c.fg)),
+                              style: TextStyle(fontWeight: FontWeight.w600, color: list[i].amount >= 0 ? c.success : c.fg)),
                         ),
                       ],
                     ]),
@@ -550,7 +550,7 @@ class _TravellersState extends ConsumerState<_Travellers> with _Action {
       if (list.length < Rules.travellers)
         Panel(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Add a traveller', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text('Add a traveller', style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 10),
             TextField(controller: _name, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Full name')),
             const SizedBox(height: 10),
@@ -696,7 +696,7 @@ class _SafetyState extends ConsumerState<_Safety> with _Action {
           const SizedBox(height: 10),
           if (user.ridePin != null)
             Row(children: [
-              Text(user.ridePin!, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: 6)),
+              Text(user.ridePin!, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: 6)),
               const Spacer(),
               TextButton(
                 onPressed: busy
@@ -719,7 +719,7 @@ class _SafetyState extends ConsumerState<_Safety> with _Action {
                   maxLength: 4,
                   obscureText: false,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(letterSpacing: 6, fontWeight: FontWeight.w700),
+                  style: const TextStyle(letterSpacing: 6, fontWeight: FontWeight.w600),
                   decoration: const InputDecoration(hintText: '••••', counterText: ''),
                 ),
               ),
@@ -798,7 +798,7 @@ class _ReferState extends ConsumerState<_Refer> with _Action {
         child: Column(children: [
           Text('Your referral code', style: TextStyle(color: c.fgMuted, fontSize: 12.5)),
           const SizedBox(height: 4),
-          SelectableText(user.referralCode, style: TextStyle(color: c.accent, fontSize: 30, letterSpacing: 6, fontFamily: 'monospace', fontWeight: FontWeight.w700)),
+          SelectableText(user.referralCode, style: TextStyle(color: c.accent, fontSize: 30, letterSpacing: 6, fontFamily: 'monospace', fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
           Wrap(spacing: 10, runSpacing: 10, alignment: WrapAlignment.center, children: [
             OutlinedButton.icon(
@@ -1027,7 +1027,7 @@ class _SettingsState extends ConsumerState<_Settings> with _Action {
       const SizedBox(height: 24),
       Panel(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [Icon(Icons.delete_outline, color: c.danger), const SizedBox(width: 8), Text('Delete account', style: TextStyle(color: c.danger, fontWeight: FontWeight.w700))]),
+          Row(children: [Icon(Icons.delete_outline, color: c.danger), const SizedBox(width: 8), Text('Delete account', style: TextStyle(color: c.danger, fontWeight: FontWeight.w600))]),
           const SizedBox(height: 6),
           Text(
             'Your account is closed after ${Rules.deletionGraceDays} days. Sign in before then to keep it. '

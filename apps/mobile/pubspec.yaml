@@ -56,9 +56,6 @@ flutter:
           weight: 600
         - asset: assets/fonts/Outfit-Bold.ttf
           weight: 700
-    - family: ArchivoBlack
-      fonts:
-        - asset: assets/fonts/ArchivoBlack-Regular.ttf
 
 # dart run flutter_launcher_icons  (after changing assets/icon/)
 flutter_launcher_icons:

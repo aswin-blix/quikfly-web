@@ -116,7 +116,7 @@ class _Welcome extends ConsumerWidget {
             ),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
               Text(body, style: TextStyle(color: c.fgMuted, fontSize: 13)),
             ])),
           ]),
@@ -291,8 +291,8 @@ class _HubState extends ConsumerState<_Hub> {
             ),
             child: Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('STEP $n', style: TextStyle(color: c.fgSubtle, fontSize: 11, letterSpacing: 1)),
-                Text(label, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: locked ? c.fgSubtle : c.fg)),
+                Text('Step $n', style: TextStyle(color: c.fgSubtle, fontSize: 12)),
+                Text(label, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: locked ? c.fgSubtle : c.fg)),
               ])),
               if (done) Icon(Icons.check_circle, color: c.success) else if (locked) Icon(Icons.lock_outline, color: c.accent, size: 20),
             ]),
@@ -355,7 +355,7 @@ class _HubState extends ConsumerState<_Hub> {
 
 Widget _heading(BuildContext context, String text) => Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 8),
-      child: Text(text, style: TextStyle(color: context.qf.fgSubtle, fontSize: 12, letterSpacing: 1, fontWeight: FontWeight.w600)),
+      child: Text(text, style: TextStyle(color: context.qf.fgMuted, fontSize: 12.5, fontWeight: FontWeight.w500)),
     );
 
 /// Step 2: payment → agreement → sticker & paint, each locked until the one before is done.
@@ -408,7 +408,7 @@ class _Live extends StatelessWidget {
         Row(children: [
           Icon(Icons.local_taxi, color: c.accent),
           const SizedBox(width: 10),
-          Expanded(child: Text(v == null ? 'Your vehicle' : VendorRules.formatReg(v.regNumber), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18))),
+          Expanded(child: Text(v == null ? 'Your vehicle' : VendorRules.formatReg(v.regNumber), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 18))),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(color: c.success.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(Brand.radiusChip)),

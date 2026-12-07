@@ -62,12 +62,12 @@ class AccountScreen extends ConsumerWidget {
                   radius: 26,
                   backgroundColor: Brand.gold,
                   child: Text(user.name.isEmpty ? '?' : user.name[0].toUpperCase(),
-                      style: const TextStyle(color: Brand.onGold, fontWeight: FontWeight.w700, fontSize: 20)),
+                      style: const TextStyle(color: Brand.onGold, fontWeight: FontWeight.w600, fontSize: 20)),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(user.name.isEmpty ? 'Add your name' : user.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+                    Text(user.name.isEmpty ? 'Add your name' : user.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
                     Text.rich(TextSpan(children: [
                       TextSpan(text: '${phoneDisplay(user.phone)} · '),
                       TextSpan(text: 'Edit profile', style: TextStyle(color: c.accent)),

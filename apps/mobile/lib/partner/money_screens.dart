@@ -90,7 +90,7 @@ class RevenueSection extends ConsumerWidget {
     final s = ref.watch(summaryProvider(dayRange(ref.watch(partnerRangeProvider))));
     Widget part(String value, String label) => Expanded(
           child: Column(children: [
-            Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
             Text(label, style: TextStyle(color: c.fgMuted, fontSize: 12)),
           ]),
         );
@@ -102,7 +102,7 @@ class RevenueSection extends ConsumerWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
-            Text(value, style: TextStyle(color: c.accent, fontWeight: FontWeight.w700, fontSize: 16)),
+            Text(value, style: TextStyle(color: c.accent, fontWeight: FontWeight.w600, fontSize: 16)),
             Text(sub, style: TextStyle(color: c.fgMuted, fontSize: 12)),
           ]),
         );
@@ -117,11 +117,11 @@ class RevenueSection extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Revenue', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                  const Text('Revenue', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                   const RangeBar(),
                 ])),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(inrPaise(sum.gross), style: TextStyle(color: c.accent, fontWeight: FontWeight.w800, fontSize: 20)),
+                  Text(inrPaise(sum.gross), style: TextStyle(color: c.accent, fontWeight: FontWeight.w600, fontSize: 20)),
                   Text('Net earnings: ${inrPaise(sum.earning)}', style: TextStyle(color: c.success, fontSize: 12.5, fontWeight: FontWeight.w600)),
                 ]),
               ]),
@@ -140,7 +140,7 @@ class RevenueSection extends ConsumerWidget {
           ]),
         ),
         const SizedBox(height: 16),
-        const Text('Cab performance', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+        const Text('Cab performance', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
         const SizedBox(height: 8),
         if (sum.vehicles.isEmpty)
           Text('No completed trips in this range.', style: TextStyle(color: c.fgMuted))
@@ -152,7 +152,7 @@ class RevenueSection extends ConsumerWidget {
             ]),
           ),
         const SizedBox(height: 16),
-        const Text('Driver performance', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+        const Text('Driver performance', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
         const SizedBox(height: 8),
         if (sum.drivers.isEmpty)
           Text('No completed trips in this range.', style: TextStyle(color: c.fgMuted))
@@ -195,10 +195,10 @@ class TripsTab extends ConsumerWidget {
                           Text(t.subtitle.isEmpty ? t.title : t.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
                           Text('${dateTime(t.startsAt ?? t.createdAt)} · ${t.regNumber == null ? '' : VendorRules.formatReg(t.regNumber!)} · ${t.driverName ?? ''}',
                               maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.fgMuted, fontSize: 12)),
-                          Text('${_tripStatus[t.status] ?? t.status} · ${t.payment.toUpperCase()}', style: TextStyle(color: t.status == 'cancelled' ? c.danger : c.fgSubtle, fontSize: 12)),
+                          Text('${_tripStatus[t.status] ?? t.status} · ${paymentLabel(t.payment)}', style: TextStyle(color: t.status == 'cancelled' ? c.danger : c.fgSubtle, fontSize: 12)),
                         ])),
                         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                          Text(inrPaise(t.earning), style: TextStyle(fontWeight: FontWeight.w700, color: t.status == 'cancelled' ? c.fgSubtle : c.fg)),
+                          Text(inrPaise(t.earning), style: TextStyle(fontWeight: FontWeight.w600, color: t.status == 'cancelled' ? c.fgSubtle : c.fg)),
                           if (t.estimate && t.status != 'cancelled') Text('estimate', style: TextStyle(color: c.fgSubtle, fontSize: 11)),
                         ]),
                       ]),
@@ -224,12 +224,12 @@ class TripDetailScreen extends StatelessWidget {
       body: ScreenList(children: [
         Panel(child: Column(children: [
           Text('Total collection', style: TextStyle(color: c.fgMuted)),
-          Text(inrPaise(t.collected), style: TextStyle(color: c.accent, fontWeight: FontWeight.w800, fontSize: 26)),
+          Text(inrPaise(t.collected), style: TextStyle(color: c.accent, fontWeight: FontWeight.w600, fontSize: 26)),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(child: Column(children: [Text(dateTime(t.startsAt ?? t.createdAt), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)), Text('Date', style: TextStyle(color: c.fgMuted, fontSize: 12))])),
             Expanded(child: Column(children: [Text(_tripStatus[t.status] ?? t.status, style: const TextStyle(fontWeight: FontWeight.w600)), Text('Status', style: TextStyle(color: c.fgMuted, fontSize: 12))])),
-            Expanded(child: Column(children: [Text(t.payment.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w600)), Text('Payment', style: TextStyle(color: c.fgMuted, fontSize: 12))])),
+            Expanded(child: Column(children: [Text(paymentLabel(t.payment), style: const TextStyle(fontWeight: FontWeight.w600)), Text('Payment', style: TextStyle(color: c.fgMuted, fontSize: 12))])),
           ]),
         ])),
         const SizedBox(height: 12),
@@ -294,7 +294,7 @@ class _MoneyTabState extends ConsumerState<MoneyTab> {
             highlighted: true,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(owed ? 'Eligible payout' : 'You owe QuikFly', style: TextStyle(color: c.fgMuted)),
-              Text(inrPaise(m.balance.abs()), style: TextStyle(color: owed ? c.success : c.danger, fontWeight: FontWeight.w800, fontSize: 28)),
+              Text(inrPaise(m.balance.abs()), style: TextStyle(color: owed ? c.success : c.danger, fontWeight: FontWeight.w600, fontSize: 28)),
               const SizedBox(height: 4),
               Text(owed ? 'Trip earnings less cash your drivers kept and payouts so far.' : 'Your drivers collected more cash than you earned. Settle it to keep things clear.',
                   style: TextStyle(color: c.fgMuted, fontSize: 12.5)),
@@ -314,7 +314,7 @@ class _MoneyTabState extends ConsumerState<MoneyTab> {
             ]),
           ),
           const SizedBox(height: 16),
-          const Text('Monthly statements', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+          const Text('Monthly statements', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
           const SizedBox(height: 8),
           if (m.statements.isEmpty)
             Text('Statements appear after your first completed trip.', style: TextStyle(color: c.fgMuted))
@@ -325,8 +325,8 @@ class _MoneyTabState extends ConsumerState<MoneyTab> {
                 child: Panel(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Expanded(child: Text(_monthLabel(s.month), style: const TextStyle(fontWeight: FontWeight.w700))),
-                      Text(inrPaise(s.earning), style: TextStyle(color: c.success, fontWeight: FontWeight.w700)),
+                      Expanded(child: Text(_monthLabel(s.month), style: const TextStyle(fontWeight: FontWeight.w600))),
+                      Text(inrPaise(s.earning), style: TextStyle(color: c.success, fontWeight: FontWeight.w600)),
                     ]),
                     const SizedBox(height: 4),
                     Text('${s.trips} trips · collection ${inrPaise(s.gross)} · commission ${inrPaise(s.commission)}${s.fee > 0 ? ' · daily fees ${inrPaise(s.fee)}' : ''} · TDS ${inrPaise(s.tds)} · cash kept ${inrPaise(s.cash)}',
@@ -335,7 +335,7 @@ class _MoneyTabState extends ConsumerState<MoneyTab> {
                 ),
               ),
           const SizedBox(height: 16),
-          const Text('Recent activity', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+          const Text('Recent activity', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
           const SizedBox(height: 8),
           if (m.entries.isEmpty)
             Text('Nothing yet.', style: TextStyle(color: c.fgMuted))
@@ -349,21 +349,21 @@ class _MoneyTabState extends ConsumerState<MoneyTab> {
                     dense: true,
                     title: Text(m.entries[i].note, maxLines: 1, overflow: TextOverflow.ellipsis),
                     subtitle: Text('${ledgerLabel[m.entries[i].kind] ?? m.entries[i].kind} · ${dateTime(m.entries[i].at)}'),
-                    trailing: Text(inrPaise(m.entries[i].amount), style: TextStyle(fontWeight: FontWeight.w700, color: m.entries[i].amount >= 0 ? c.success : c.fg)),
+                    trailing: Text(inrPaise(m.entries[i].amount), style: TextStyle(fontWeight: FontWeight.w600, color: m.entries[i].amount >= 0 ? c.success : c.fg)),
                   ),
                 ],
               ]),
             ),
           if (m.payouts.isNotEmpty) ...[
             const SizedBox(height: 16),
-            const Text('Payouts', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+            const Text('Payouts', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
             const SizedBox(height: 8),
             for (final p in m.payouts)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Panel(child: Row(children: [
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(inrPaise(p.amount), style: const TextStyle(fontWeight: FontWeight.w700)),
+                    Text(inrPaise(p.amount), style: const TextStyle(fontWeight: FontWeight.w600)),
                     Text(p.status == 'paid' ? 'Paid · ref ${p.reference}' : p.status == 'rejected' ? 'Not paid: ${p.note ?? ''}' : 'Requested ${dateTime(p.requestedAt)}',
                         style: TextStyle(color: p.status == 'rejected' ? c.danger : c.fgMuted, fontSize: 12)),
                   ])),

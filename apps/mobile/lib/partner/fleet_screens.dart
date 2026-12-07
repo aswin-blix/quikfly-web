@@ -201,7 +201,7 @@ class _HomeTab extends ConsumerWidget {
         stat(count['blocked']!, 'Blocked', Icons.block, c.danger),
       ]),
       const SizedBox(height: 16),
-      Text('NEEDS ATTENTION', style: TextStyle(color: c.fgSubtle, fontSize: 12, letterSpacing: 1, fontWeight: FontWeight.w600)),
+      Text('Needs attention', style: TextStyle(color: c.fgMuted, fontSize: 12.5, fontWeight: FontWeight.w500)),
       const SizedBox(height: 8),
       if (alerts.isEmpty)
         Panel(child: Row(children: [Icon(Icons.check_circle_outline, color: c.success), const SizedBox(width: 10), const Expanded(child: Text('All good. Nothing needs your attention.'))]))
@@ -244,7 +244,7 @@ class _VehiclesTab extends ConsumerWidget {
               Icon(_vehicleIcon[v.type], color: c.accent, size: 30),
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(VendorRules.formatReg(v.regNumber), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                Text(VendorRules.formatReg(v.regNumber), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                 Text('${vendorVehicleLabel[v.type]} · ${f.driver(v.driverId)?.name ?? 'No driver'}', style: TextStyle(color: c.fgMuted, fontSize: 12.5)),
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 4, children: [
@@ -334,7 +334,7 @@ class VehicleScreen extends ConsumerWidget {
             done: v.audit != null, enabled: draft),
         if (v.live) ...[
           const SizedBox(height: 8),
-          Text('DRIVER', style: TextStyle(color: c.fgSubtle, fontSize: 12, letterSpacing: 1, fontWeight: FontWeight.w600)),
+          Text('Driver', style: TextStyle(color: c.fgMuted, fontSize: 12.5, fontWeight: FontWeight.w500)),
           const SizedBox(height: 8),
           Panel(child: Row(children: [
             Icon(Icons.badge_outlined, color: c.accent),
@@ -393,7 +393,7 @@ class _DriversTab extends ConsumerWidget {
               CircleAvatar(backgroundColor: c.accent.withValues(alpha: 0.15), child: Text(d.name.isEmpty ? '?' : d.name[0].toUpperCase(), style: TextStyle(color: c.accent))),
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(d.self ? '${d.name} (you)' : d.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text(d.self ? '${d.name} (you)' : d.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                 Text(f.vehicle(d.vehicleId) == null ? 'No vehicle' : VendorRules.formatReg(f.vehicle(d.vehicleId)!.regNumber), style: TextStyle(color: c.fgMuted, fontSize: 12.5)),
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 6, children: [

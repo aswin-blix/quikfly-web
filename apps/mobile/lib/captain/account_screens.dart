@@ -42,7 +42,7 @@ class CaptainTripsScreen extends ConsumerWidget {
                       Text('${dateTime(t.completedAt)} · ${t.payment == PaymentMethod.cash ? 'Cash ${rupees(t.paidPaise)}' : 'Paid online'}',
                           style: TextStyle(color: c.fgMuted, fontSize: 13)),
                     ])),
-                    Text(rupees(t.earningPaise), style: TextStyle(fontWeight: FontWeight.w700, color: c.success)),
+                    Text(rupees(t.earningPaise), style: TextStyle(fontWeight: FontWeight.w600, color: c.success)),
                   ]),
                 ),
               ),
@@ -131,7 +131,7 @@ class HowItWorksScreen extends ConsumerWidget {
               Icon(icon, color: c.accent),
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
                 Text(text, style: TextStyle(color: c.fgMuted)),
               ])),

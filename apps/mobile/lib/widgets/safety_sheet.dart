@@ -58,7 +58,7 @@ class _SafetySheet extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: c.fgStrong)),
+                      Text(title, style: TextStyle(fontWeight: FontWeight.w600, color: c.fgStrong)),
                       Text(sub, style: TextStyle(color: c.fgMuted, fontSize: 12.5)),
                     ]),
                   ),

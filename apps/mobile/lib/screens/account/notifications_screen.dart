@@ -109,7 +109,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(n.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                          Text(n.title, style: const TextStyle(fontWeight: FontWeight.w600)),
                           Text(n.body, style: TextStyle(color: c.fgMuted, fontSize: 13)),
                           const SizedBox(height: 2),
                           Text(dateTime(n.createdAt), style: TextStyle(color: c.fgSubtle, fontSize: 11.5)),

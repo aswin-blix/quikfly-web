@@ -91,7 +91,7 @@ class CounterBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.qf;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title.toUpperCase(), style: TextStyle(color: c.fgMuted, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1)),
+      Text(title, style: TextStyle(color: c.fgMuted, fontSize: 12.5, fontWeight: FontWeight.w500)),
       const SizedBox(height: 4),
       Text(counter.name, style: TextStyle(color: c.fgStrong, fontWeight: FontWeight.w600)),
       Text(counter.address, style: TextStyle(color: c.fgMuted, fontSize: 13)),

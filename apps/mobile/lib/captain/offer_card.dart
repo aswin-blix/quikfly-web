@@ -53,7 +53,7 @@ class _OfferCardState extends ConsumerState<OfferCard> {
               width: 46, height: 46,
               child: Stack(alignment: Alignment.center, children: [
                 CircularProgressIndicator(value: left / total, strokeWidth: 4, color: left <= 5 ? c.danger : c.accent, backgroundColor: c.border),
-                Text('$left', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                Text('$left', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
               ]),
             ),
           ),

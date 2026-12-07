@@ -23,7 +23,7 @@ class Counter extends StatelessWidget {
         ),
         SizedBox(
           width: 36,
-          child: Text('$value', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: c.fgStrong)),
+          child: Text('$value', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: c.fgStrong)),
         ),
         IconButton.outlined(
           tooltip: 'More $label',

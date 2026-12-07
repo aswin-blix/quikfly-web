@@ -26,7 +26,7 @@ class PushPrompt extends ConsumerWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 2),
               Text(message, style: TextStyle(color: c.fgMuted, fontSize: 13)),
               const SizedBox(height: 10),
@@ -65,7 +65,7 @@ class PushSwitch extends ConsumerWidget {
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Notifications on this phone', style: TextStyle(fontWeight: FontWeight.w700)),
+              const Text('Notifications on this phone', style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 2),
               Text(sub, style: TextStyle(color: c.fgMuted, fontSize: 13)),
             ]),

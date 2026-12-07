@@ -53,7 +53,7 @@ class _CourierStepsState extends ConsumerState<CourierSteps> {
     final c = context.qf;
     final p = widget.parcel;
     final courier = p.courier!;
-    final label = TextStyle(color: c.fgMuted, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1);
+    final label = TextStyle(color: c.fgMuted, fontSize: 12.5, fontWeight: FontWeight.w500);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Panel(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -73,7 +73,7 @@ class _CourierStepsState extends ConsumerState<CourierSteps> {
             Text(
               p.pickupOtp!,
               semanticsLabel: "Pickup code ${p.pickupOtp!.split('').join(' ')}",
-              style: TextStyle(color: c.fgStrong, fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: 6),
+              style: TextStyle(color: c.fgStrong, fontSize: 32, fontWeight: FontWeight.w600, letterSpacing: 6),
             ),
             Text('Give it to the captain when you hand the parcel over.', style: TextStyle(color: c.fgMuted, fontSize: 12.5)),
             if (p.simulated) ...[

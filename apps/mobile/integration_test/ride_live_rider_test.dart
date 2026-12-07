@@ -43,7 +43,7 @@ void main() {
     await tapOn(tester, find.widgetWithText(ListTile, 'Chennai Central'));
     await tapOn(tester, find.text('Where to?'));
     await tapOn(tester, find.widgetWithText(ListTile, 'T. Nagar'));
-    await pumpUntil(tester, find.textContaining('CHOOSE A RIDE'), what: 'the fares');
+    await pumpUntil(tester, find.textContaining('Choose a ride'), what: 'the fares');
     await tapOn(tester, find.text('Mini'));
     // Book (as a signed-out visitor, the login comes first, then the booking carries on).
     await tapOn(tester, find.textContaining('Book Mini'));
@@ -60,24 +60,24 @@ void main() {
 
     // The captain accepts: the rider sees them coming, and the app pays.
     await captain.post('/offers/$rideId/accept');
-    await pumpUntil(tester, find.text('CAPTAIN ON THE WAY'), what: 'captain coming');
+    await pumpUntil(tester, find.text('Captain on the way'), what: 'captain coming');
     expect(find.text('E2E Captain'), findsOneWidget, reason: "the captain's name on the rider's card");
     await captain.waitFor(tester, (s) => s['ride']?['booked'] == true, what: "the rider's payment");
     final booking = ((await rider.call('GET', '/bookings')) as List).firstWhere((b) => b['rideId'] == rideId) as Map<String, dynamic>;
 
     // Arrived: the rider's screen says so and shows the PIN; the captain starts with it.
     await captain.post('/rides/$rideId/arrived');
-    await pumpUntil(tester, find.text('YOUR CAPTAIN IS HERE'), what: 'captain here');
+    await pumpUntil(tester, find.text('Your captain is here'), what: 'captain here');
     final pin = ((await rider.call('GET', '/rides/$rideId')) as Map<String, dynamic>)['otp'] as String;
     expect(find.text(pin), findsOneWidget, reason: 'the PIN on screen');
     await captain.post('/rides/$rideId/start', {'otp': pin});
-    await pumpUntil(tester, find.text('ON TRIP'), what: 'on trip');
+    await pumpUntil(tester, find.text('On trip'), what: 'on trip');
     expect(find.textContaining('min to drop'), findsOneWidget);
 
     // The captain ends the trip: the rider's done card, and a rating.
     await captain.post('/rides/$rideId/complete');
     finished = true;
-    await pumpUntil(tester, find.text('YOU HAVE ARRIVED'), what: 'the done card');
+    await pumpUntil(tester, find.text('You have arrived'), what: 'the done card');
     expect(find.text('Rate your ride with E2E Captain'), findsOneWidget);
     await tapOn(tester, find.byTooltip('5 stars'));
     await pumpUntil(tester, find.text('Thanks for your feedback!'));

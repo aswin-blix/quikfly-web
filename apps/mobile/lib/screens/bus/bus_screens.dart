@@ -343,7 +343,7 @@ class _BusResultsScreenState extends ConsumerState<BusResultsScreen> {
                 showCheckmark: false,
                 selected: on,
                 selectedColor: Brand.gold,
-                labelStyle: TextStyle(color: on ? Brand.onGold : c.fgSoft, fontWeight: on ? FontWeight.w700 : FontWeight.w500),
+                labelStyle: TextStyle(color: on ? Brand.onGold : c.fgSoft, fontWeight: on ? FontWeight.w600 : FontWeight.w500),
                 label: Text(shortDate(d)),
                 onSelected: (_) => setState(() => _date = d),
               );
@@ -358,7 +358,7 @@ class _BusResultsScreenState extends ConsumerState<BusResultsScreen> {
               final shown = _apply(all);
               return ScreenList(children: [
                 Row(children: [
-                  Expanded(child: Text('${shown.length} bus${shown.length == 1 ? '' : 'es'}', style: const TextStyle(fontWeight: FontWeight.w700))),
+                  Expanded(child: Text('${shown.length} bus${shown.length == 1 ? '' : 'es'}', style: const TextStyle(fontWeight: FontWeight.w600))),
                   ActionChip(
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     avatar: Icon(Icons.tune, size: 16, color: c.accent),
@@ -446,7 +446,7 @@ class _BusResultsScreenState extends ConsumerState<BusResultsScreen> {
             Row(children: [
               Text('Max price', style: TextStyle(color: c.fgMuted, fontWeight: FontWeight.w600)),
               const Spacer(),
-              Text(inr(maxPrice), style: TextStyle(color: c.accent, fontWeight: FontWeight.w700)),
+              Text(inr(maxPrice), style: TextStyle(color: c.accent, fontWeight: FontWeight.w600)),
             ]),
             if (top > bottom)
               Slider(
@@ -501,7 +501,7 @@ class _BusCard extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                Text(b.operator, style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text(b.operator, style: const TextStyle(fontWeight: FontWeight.w600)),
                 if (own) const Pill('OWN FLEET'),
               ]),
               Text(b.type, style: TextStyle(color: c.fgMuted, fontSize: 12.5)),
@@ -512,7 +512,7 @@ class _BusCard extends StatelessWidget {
         const SizedBox(height: 12),
         Row(children: [
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(b.depart, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+            Text(b.depart, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600)),
             Text(from, style: TextStyle(color: c.fgSubtle, fontSize: 12)),
           ]),
           Expanded(
@@ -530,7 +530,7 @@ class _BusCard extends StatelessWidget {
             ),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(b.arrive, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+            Text(b.arrive, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600)),
             Text(to, style: TextStyle(color: c.fgSubtle, fontSize: 12)),
           ]),
         ]),
@@ -543,7 +543,7 @@ class _BusCard extends StatelessWidget {
                 style: TextStyle(color: b.seatsLeft < 10 ? c.warning : c.fgMuted, fontSize: 12.5)),
           ),
           Text('from ', style: TextStyle(color: c.fgSubtle, fontSize: 12)),
-          Text(inr(b.fare), style: TextStyle(color: c.accent, fontWeight: FontWeight.w700, fontSize: 18)),
+          Text(inr(b.fare), style: TextStyle(color: c.accent, fontWeight: FontWeight.w600, fontSize: 18)),
         ]),
       ]),
     );
@@ -744,7 +744,7 @@ class _SeatScreenState extends ConsumerState<SeatScreen> {
                   ]),
                   if (chosen.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    Text('WHO SITS HERE?', style: TextStyle(color: c.fgMuted, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1)),
+                    Text('Who sits here?', style: TextStyle(color: c.fgMuted, fontSize: 12.5, fontWeight: FontWeight.w500)),
                     const SizedBox(height: 4),
                     Text('Seats next to a woman are for women only.', style: TextStyle(color: c.fgSubtle, fontSize: 12)),
                     const SizedBox(height: 8),
@@ -787,7 +787,7 @@ class _SeatScreenState extends ConsumerState<SeatScreen> {
                         else if (_live.error != null)
                           LiveError(child: Text(_live.error!, maxLines: 2, style: TextStyle(color: c.danger, fontSize: 12)))
                         else if (_live.quote != null)
-                          Text('${inr(_live.quote!.total)} incl. GST', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+                          Text('${inr(_live.quote!.total)} incl. GST', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 18)),
                       ]),
                     ),
                     const SizedBox(width: 12),
@@ -819,7 +819,7 @@ class _SeatScreenState extends ConsumerState<SeatScreen> {
   Widget _points(String title, List<(String, String)> items, int value, ValueChanged<int> onChanged) {
     final c = context.qf;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title.toUpperCase(), style: TextStyle(color: c.fgMuted, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1)),
+      Text(title, style: TextStyle(color: c.fgMuted, fontSize: 12.5, fontWeight: FontWeight.w500)),
       const SizedBox(height: 6),
       RadioGroup<int>(
         groupValue: value,
@@ -914,7 +914,7 @@ class _Deck extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 6),
                 child: Container(width: 22, height: 3, decoration: BoxDecoration(color: fg.withValues(alpha: 0.45), borderRadius: BorderRadius.circular(2))),
               ),
-              Text(s.booked ? 'Sold' : s.label, style: TextStyle(color: fg, fontSize: 11.5, fontWeight: on ? FontWeight.w700 : FontWeight.w500)),
+              Text(s.booked ? 'Sold' : s.label, style: TextStyle(color: fg, fontSize: 11.5, fontWeight: on ? FontWeight.w600 : FontWeight.w500)),
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(s.booked ? '' : inr(s.price), style: TextStyle(color: fg.withValues(alpha: 0.8), fontSize: 10)),

@@ -215,7 +215,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const SizedBox(height: 12),
                 Text.rich(TextSpan(style: TextStyle(color: c.accent, fontSize: 13), children: [
                   const TextSpan(text: 'Demo: no SMS is sent. Use OTP '),
-                  TextSpan(text: demoOtp, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  TextSpan(text: demoOtp, style: const TextStyle(fontWeight: FontWeight.w600)),
                 ])),
               ],
               FormError(_err),
@@ -297,7 +297,7 @@ class _OtpBoxes extends StatelessWidget {
                   borderRadius: BorderRadius.circular(Brand.radiusField),
                   border: Border.all(color: v.length == i ? c.accent : c.border, width: v.length == i ? 1.6 : 1),
                 ),
-                child: Text(i < v.length ? v[i] : '', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: c.fgStrong)),
+                child: Text(i < v.length ? v[i] : '', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: c.fgStrong)),
               ),
             ),
           ],

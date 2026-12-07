@@ -103,7 +103,7 @@ class _RidePanelState extends ConsumerState<RidePanel> {
             maxLength: 4,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 26, letterSpacing: 12, fontWeight: FontWeight.w700),
+            style: const TextStyle(fontSize: 26, letterSpacing: 12, fontWeight: FontWeight.w600),
             decoration: const InputDecoration(labelText: "Rider's PIN", counterText: ''),
             onChanged: (_) => setState(() {}),
           ),
@@ -196,7 +196,7 @@ class TripDoneScreen extends ConsumerWidget {
                 Semantics(
                   liveRegion: true,
                   child: Text(cash != null ? 'Collect ${inr(cash)}' : 'Trip done', textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800)),
+                      style: Theme.of(context).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w600)),
                 ),
                 const SizedBox(height: 8),
                 Text(cash != null ? 'Take this in cash from the rider before they leave.' : 'The rider paid online. Nothing to collect.',

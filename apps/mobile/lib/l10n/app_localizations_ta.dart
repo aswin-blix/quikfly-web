@@ -472,7 +472,7 @@ class LTa extends L {
 
   @override
   String loginWelcomeBack(Object name) {
-    return 'மீண்டும் வருக, $name!';
+    return 'மீண்டும் வருக, $name';
   }
 
   @override
@@ -486,7 +486,7 @@ class LTa extends L {
 
   @override
   String loginWelcomeNew(Object name) {
-    return 'QuikFly-க்கு வருக, $name!';
+    return 'QuikFly-க்கு வருக, $name';
   }
 
   @override
