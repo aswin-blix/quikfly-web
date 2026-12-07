@@ -1,35 +1,36 @@
 /* Reusable component classes. Colours come from tokens.css only. */
 
-.gold-text {
-  background: var(--accent-text-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+/* Gold text: one solid accent colour (no gradient text). */
+.gold-text { color: var(--accent); }
 
+/* The primary button: flat brand gold, no glow. */
 .btn-gold {
-  background: linear-gradient(180deg, var(--brand-light) 0%, var(--brand) 40%, var(--brand-dark) 100%);
+  background: var(--brand);
   color: var(--on-brand);
-  font-weight: 700;
-  box-shadow: 0 8px 24px -10px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .5);
-  transition: transform .15s ease, filter .15s ease;
+  font-weight: 500;
+  transition: background-color var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease);
 }
-.btn-gold:hover { filter: brightness(1.06); }
-.btn-gold:active { transform: translateY(1px); }
+.btn-gold:hover { background: var(--brand-light); }
+.btn-gold:active { transform: scale(.98); }
 .btn-gold:disabled { filter: grayscale(.6) brightness(.7); cursor: not-allowed; }
 
 .panel {
-  background: linear-gradient(180deg, var(--panel-from), var(--panel-to));
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
   box-shadow: var(--panel-shadow);
 }
 
+/* Kept for the cards that used a gradient gold border: now the same quiet hairline as everything else. */
 .gold-border {
-  border: 1px solid transparent;
-  background:
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    var(--accent-border-gradient) border-box;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* Headings (Tailwind's font-display utility sets the family; this sets the weight). In a layer so a
+   heading's own font-* utility still wins. */
+@layer components {
+  .font-display { font-weight: var(--font-heading-weight); }
 }
 
 .field {
@@ -47,12 +48,11 @@
 .field::-webkit-calendar-picker-indicator { filter: var(--picker-icon-filter); }
 select.field option { background: var(--surface); }
 
+/* Small labels: sentence case, no tracking. */
 .label {
-  font-size: .72rem;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  font-size: .8125rem;
   color: var(--fg-muted);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .chip {
@@ -61,18 +61,12 @@ select.field option { background: var(--surface); }
   padding: .35rem .85rem;
   font-size: .85rem;
   color: var(--fg-soft);
-  transition: all .15s;
+  transition: border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease);
 }
 .chip[data-on="true"] {
   border-color: var(--accent);
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
-}
-
-.hero-glow {
-  background:
-    radial-gradient(60% 50% at 70% 20%, color-mix(in srgb, var(--brand) 22%, transparent), transparent 70%),
-    radial-gradient(40% 40% at 10% 80%, color-mix(in srgb, var(--brand-dark) 12%, transparent), transparent 70%);
 }
 
 .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }

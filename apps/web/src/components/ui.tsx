@@ -76,12 +76,13 @@ export function Empty({ icon, text, action }: { icon: React.ReactNode; text: str
 }
 
 export function SectionTitle({ eyebrow, title, sub, center }: { eyebrow: string; title: string; sub?: string; center?: boolean }) {
+  // Visible at rest: section titles don't wait for a scroll to appear.
   return (
-    <motion.div className={cx("mb-10", center && "text-center mx-auto")} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
-      <p className="label !text-gold mb-2">{eyebrow}</p>
+    <div className={cx("mb-8", center && "text-center mx-auto")}>
+      <p className="text-sm text-gold mb-2">{eyebrow}</p>
       <h2 className="font-display text-3xl sm:text-4xl tracking-tight">{title}</h2>
       {sub && <p className={cx("text-muted mt-3 max-w-2xl", center && "mx-auto")}>{sub}</p>}
-    </motion.div>
+    </div>
   );
 }
 
@@ -157,7 +158,6 @@ export function Counter({ label, value, min, max = 20, onChange }: { label: stri
 export function PageHeader({ crumbs, title, sub, icon, children }: { crumbs: [string, string?][]; title: string; sub?: string; icon?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <section className="relative overflow-hidden">
-      <div className="absolute inset-0 hero-glow opacity-70 pointer-events-none" />
       <div className="relative max-w-7xl mx-auto px-4 pt-8 pb-8">
         <Breadcrumbs items={crumbs} />
         <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
