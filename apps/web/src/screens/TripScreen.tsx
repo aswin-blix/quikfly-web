@@ -31,7 +31,7 @@ export function TripScreen() {
       <article className="paper p-6 sm:p-10 text-sm">
         <header className="pb-5 border-b paper-line">
           <p className="font-display text-2xl paper-accent">QuikFly</p>
-          <p className="text-lg font-bold mt-2">Trip summary</p>
+          <p className="text-lg font-semibold mt-2">Trip summary</p>
           <p className="paper-muted">Trip <span className="font-mono">{id}</span> · {items.length} booking{items.length > 1 ? "s" : ""}</p>
           <p className="paper-muted mt-1">Each booking has its own tax invoice (different services carry different GST rates).</p>
         </header>
@@ -58,7 +58,7 @@ export function TripScreen() {
 
         <footer className="pt-4 border-t paper-line flex justify-between items-end">
           <span className="paper-muted">Trip total{live.length < items.length ? " (cancelled bookings left out)" : ""}</span>
-          <span className="text-xl font-bold">{inr(total)}</span>
+          <span className="text-xl font-semibold">{inr(total)}</span>
         </footer>
       </article>
     </div>

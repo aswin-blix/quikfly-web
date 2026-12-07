@@ -23,7 +23,7 @@ export function ServicesSheet({ open, onClose }: { open: boolean; onClose: () =>
               className={cx("group block h-full rounded-2xl border overflow-hidden transition-colors active:scale-[.98]",
                 current === s.key ? "border-gold bg-gold/[0.06]" : "border-line hover:border-gold/50")}>
               <div className="relative aspect-[16/9] overflow-hidden">
-                <img src={s.image} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                <img src={s.image} alt="" className="w-full h-full object-cover" />
               </div>
               <div className="p-3">
                 <p className="flex items-center gap-1.5 font-semibold text-sm text-strong"><s.icon size={16} className="text-gold shrink-0" />{s.action}</p>

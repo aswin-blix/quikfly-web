@@ -6,8 +6,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import { Select } from "@/components/BookingWidget";
-import { fadeUp, Marquee, Reveal, StaggerGroup } from "@/components/motion";
-import { Accordion, Empty, GoldButton, PageHeader, SectionTitle, Segmented, Spinner } from "@/components/ui";
+import { Accordion, Empty, GoldButton, PageHeader, RouteLine, SectionTitle, Segmented, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { cx, inr, prettyDate, shiftISO, todayISO } from "@/lib/format";
 import { Link, qs, useNav, useQuery } from "@/lib/nav";
@@ -30,19 +29,16 @@ export function BusScreen() {
 
       <section className="max-w-7xl mx-auto px-4 pt-10">
         <SectionTitle eyebrow="Popular routes" title="Where India travels by bus" />
-        <StaggerGroup className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {POPULAR_ROUTES.map(([a, b], i) => (
-            <motion.div key={a + b} variants={fadeUp}>
-              <Link href={`/bus/search${qs({ from: a, to: b, date: todayISO(1) })}`} className="group panel p-5 flex flex-col gap-3 hover:border-gold/50 transition-colors">
-                <div className="flex items-center justify-between"><span className="text-xs text-subtle">{6 + (i % 4) * 2}h journey</span><BusFront size={16} className="text-gold" /></div>
-                <p className="font-semibold">{a}</p>
-                <div className="flex items-center gap-2 text-subtle"><span className="flex-1 border-t border-dashed border-line" /><ArrowRight size={14} className="group-hover:text-gold group-hover:translate-x-1 transition-all" /></div>
-                <p className="font-semibold">{b}</p>
-                <p className="text-xs text-gold">from {inr(499 + i * 60)}</p>
-              </Link>
-            </motion.div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {POPULAR_ROUTES.map(([a, b]) => (
+            <Link key={a + b} href={`/bus/search${qs({ from: a, to: b, date: todayISO(1) })}`} className="group panel p-5 flex flex-col gap-3 hover:border-gold/50 transition-colors">
+              <p className="font-medium">{a}</p>
+              <RouteLine />
+              <p className="font-medium">{b}</p>
+              <p className="text-sm text-muted flex items-center gap-1 group-hover:text-gold transition-colors">See buses tomorrow<ArrowRight size={14} /></p>
+            </Link>
           ))}
-        </StaggerGroup>
+        </div>
       </section>
 
       <section className="max-w-7xl mx-auto px-4 pt-20">
@@ -50,16 +46,16 @@ export function BusScreen() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[[Ticket, "Choose your seat", "Live seat layout with lower/upper berth prices."], [Navigation, "Exact boarding points", "Landmarks and timings for every pickup point."], [Users, "Women-first seating", "Once a woman books, the seat beside her is for women only."], [RotateCcw, "Instant refunds", "Cancel online, refund to wallet instantly."]].map(([I, t, d], i) => {
             const Icon = I as typeof Ticket;
-            return <Reveal key={t as string} delay={i * 0.08}><div className="panel p-6 h-full"><Icon className="text-gold" /><p className="font-semibold mt-4">{t as string}</p><p className="text-sm text-muted mt-1">{d as string}</p></div></Reveal>;
+            return <div key={t as string}><div className="panel p-6 h-full"><Icon className="text-gold" /><p className="font-semibold mt-4">{t as string}</p><p className="text-sm text-muted mt-1">{d as string}</p></div></div>;
           })}
         </div>
       </section>
 
       <section className="pt-20">
         <div className="max-w-7xl mx-auto px-4"><p className="label mb-4">Top operators</p></div>
-        <Marquee speed={35}>
-          {BUS_OPERATORS.map((o) => <span key={o} className="px-6 py-3 rounded-xl border border-line text-soft whitespace-nowrap">{o}</span>)}
-        </Marquee>
+        <div className="max-w-7xl mx-auto px-4 flex flex-wrap gap-2">
+          {BUS_OPERATORS.map((o) => <span key={o} className="px-4 py-2 rounded-xl border border-line text-sm text-soft">{o}</span>)}
+        </div>
       </section>
 
       <section className="max-w-4xl mx-auto px-4 pt-20">
@@ -231,7 +227,7 @@ export function BusResultsScreen() {
                     <div className="p-5 grid sm:grid-cols-[1.3fr_1.6fr_auto] gap-4 items-center">
                       <div>
                         <p className="font-semibold flex items-center gap-2 flex-wrap">{b.operator}
-                          {b.operator === "QuikFly Travels" && <span className="text-[10px] bg-brand text-on-brand px-1.5 py-0.5 rounded font-bold">OWN FLEET</span>}</p>
+                          {b.operator === "QuikFly Travels" && <span className="text-[10px] bg-brand text-on-brand px-1.5 py-0.5 rounded font-semibold">OWN FLEET</span>}</p>
                         <p className="text-xs text-muted">{b.type}</p>
                         <div className="mt-2 flex items-center gap-2 text-xs">
                           <span className="inline-flex items-center gap-1 bg-success/15 text-success px-2 py-0.5 rounded"><Star size={11} className="fill-current" />{b.rating}</span>
@@ -239,12 +235,12 @@ export function BusResultsScreen() {
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <div><p className="text-xl font-bold">{b.depart}</p><p className="text-xs text-subtle">{from}</p></div>
+                        <div><p className="text-xl font-semibold">{b.depart}</p><p className="text-xs text-subtle">{from}</p></div>
                         <div className="flex-1 text-center text-xs text-subtle"><div className="relative h-px bg-line my-1"><span className="absolute left-0 -top-1 w-2 h-2 rounded-full bg-success" /><span className="absolute right-0 -top-1 w-2 h-2 rounded-full bg-brand" /></div>{b.duration}</div>
-                        <div className="text-right"><p className="text-xl font-bold">{b.arrive}</p><p className="text-xs text-subtle">{to}</p></div>
+                        <div className="text-right"><p className="text-xl font-semibold">{b.arrive}</p><p className="text-xs text-subtle">{to}</p></div>
                       </div>
                       <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2">
-                        <div className="sm:text-right"><p className="text-[11px] text-subtle">Starts from</p><p className="text-2xl font-bold text-gold">{inr(b.fare)}</p>
+                        <div className="sm:text-right"><p className="text-[11px] text-subtle">Starts from</p><p className="text-2xl font-semibold text-gold">{inr(b.fare)}</p>
                           <p className={cx("text-xs", b.seatsLeft < 10 ? "text-warning" : "text-muted")}>{b.seatsLeft} seats left</p></div>
                         <GoldButton className="!py-2 text-sm" onClick={() => setOpen(open === b.id ? null : b.id)}>{open === b.id ? "Hide seats" : "View seats"}</GoldButton>
                       </div>
@@ -387,7 +383,7 @@ function SeatSelector({ bus, from, to, date, change }: { bus: Bus; from: string;
                         aria-label={`Seat ${s.label}${s.booked ? (byWoman ? ", sold, booked by a woman" : ", sold") : s.ladies ? ", women only" : ""}, ${inr(s.price)}`} aria-pressed={on}
                         className={cx("rounded-lg border text-[10px] flex flex-col items-center justify-end pb-1 transition-colors", s.sleeper ? "h-16" : "h-11",
                           s.booked ? cx("bg-line/60 text-faint cursor-not-allowed", byWoman ? "border-highlight/50" : "border-line")
-                            : on ? "bg-brand border-gold text-on-brand font-bold"
+                            : on ? "bg-brand border-gold text-on-brand font-semibold"
                             : s.ladies ? "border-highlight/60 text-highlight hover:bg-highlight/10"
                             : "border-line-strong hover:border-gold text-soft")}>
                         <span className={cx("w-6 h-1 rounded mb-auto mt-1.5", on ? "bg-black/40" : "bg-current opacity-40")} />
@@ -427,7 +423,7 @@ function SeatSelector({ bus, from, to, date, change }: { bus: Bus; from: string;
               ))}
             </div>
           )}
-          <div className="flex justify-between font-bold text-lg"><span>{change ? "New fare (before GST)" : "Amount"}</span><span className="text-gold">{inr(total)}</span></div>
+          <div className="flex justify-between font-semibold text-lg"><span>{change ? "New fare (before GST)" : "Amount"}</span><span className="text-gold">{inr(total)}</span></div>
           {change && changeQuote ? (() => {
             const m = rescheduleAmounts(withTerms(settings, change.terms), change, changeQuote.total);
             return (

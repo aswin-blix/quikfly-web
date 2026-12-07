@@ -357,7 +357,7 @@ export function ParcelScreen() {
                 <dl className="space-y-1.5 text-sm">
                   {quote.lines.map((l) => <div key={l.label} className="flex justify-between gap-3"><dt className="text-muted">{l.label}</dt><dd>{inr(l.amount)}</dd></div>)}
                   <div className="flex justify-between items-end gap-3 pt-3 mt-2 border-t border-line">
-                    <dt className="font-semibold">Total</dt><dd className="text-2xl font-bold text-gold">{inr(quote.total)}</dd>
+                    <dt className="font-semibold">Total</dt><dd className="text-2xl font-semibold text-gold">{inr(quote.total)}</dd>
                   </div>
                 </dl>
                 <p className="text-xs text-muted">If it&apos;s lost or damaged QuikFly pays up to {inr(quote.parcel?.liability ?? 0)}. Parcels aren&apos;t insured.</p>

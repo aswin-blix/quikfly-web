@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { BadgeCheck, CalendarClock, Car, FileCheck2, Fuel, Gauge, Home, KeyRound, MapPin, Settings2, ShieldCheck, Star, Users } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import { Select } from "@/components/BookingWidget";
-import { Parallax, Reveal, TweenNumber } from "@/components/motion";
+import { TweenNumber } from "@/components/motion";
 import { Breadcrumbs, Empty, GoldButton, PageHeader, Segmented, Spinner } from "@/components/ui";
 import { useRentalCars } from "@/components/catalog-hooks";
 import { api } from "@/lib/api";
@@ -86,10 +86,10 @@ export function RentScreen() {
           <motion.div layout className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
             <AnimatePresence mode="popLayout">
               {shown.map((c) => (
-                <motion.div key={c.id} layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} whileHover={{ y: -6 }}
+                <motion.div key={c.id} layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
                   className="panel overflow-hidden flex flex-col group">
                   <div className="on-media relative h-40 overflow-hidden">
-                    <img src={carImg(c)} alt={c.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                    <img src={carImg(c)} alt={c.name} className="w-full h-full object-cover" />
                     <span className="absolute top-3 left-3 text-[10px] bg-black/60 backdrop-blur px-2 py-1 rounded">{c.category} · {c.year}</span>
                     <span className="absolute top-3 right-3 text-xs flex items-center gap-1 bg-black/60 backdrop-blur px-2 py-1 rounded"><Star size={11} className="fill-gold text-gold" />{c.rating}</span>
                   </div>
@@ -100,7 +100,7 @@ export function RentScreen() {
                     </div>
                     <div className="flex flex-wrap gap-1.5">{c.features.map((f) => <span key={f} className="text-[10px] text-muted border border-line rounded-full px-2 py-0.5">{f}</span>)}</div>
                     <div className="mt-auto pt-3 border-t border-line flex items-end justify-between">
-                      <div><p className="text-[11px] text-subtle">{inr(c.pricePerHour)}/hr</p><p className="text-xl font-bold text-gold">{inr(price(c))}</p></div>
+                      <div><p className="text-[11px] text-subtle">{inr(c.pricePerHour)}/hr</p><p className="text-xl font-semibold text-gold">{inr(price(c))}</p></div>
                       <Link href={valid ? `/rent-a-car/${c.id}${qs({ city, start, end, mode })}` : "#"} aria-disabled={!valid}
                         className={cx("btn-gold rounded-xl px-4 py-2 text-sm", !valid && "pointer-events-none opacity-50")}>Select</Link>
                     </div>
@@ -169,7 +169,7 @@ export function RentDetailScreen({ id }: { id: string }) {
       <div className="grid lg:grid-cols-[1fr_380px] gap-8 mt-5">
         <div className="space-y-8 min-w-0">
           <div className="on-media relative rounded-3xl overflow-hidden border border-line h-[300px] sm:h-[400px]">
-            <Parallax amount={80} className="absolute -inset-y-10 inset-x-0"><img src={carImg(car)} alt={car.name} className="w-full h-full object-cover" /></Parallax>
+            <img src={carImg(car)} alt={car.name} className="absolute inset-0 w-full h-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent" />
             <div className="absolute bottom-5 left-5">
               <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="font-display text-3xl sm:text-4xl">{car.name}</motion.h1>
@@ -180,7 +180,7 @@ export function RentDetailScreen({ id }: { id: string }) {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[[Users, `${car.seats} seats`], [Settings2, car.transmission], [Fuel, car.fuel], [Gauge, car.category]].map(([I, l]) => {
               const Icon = I as typeof Users;
-              return <Reveal key={l as string}><div className="panel p-4 flex items-center gap-3 text-sm"><Icon size={18} className="text-gold" />{l as string}</div></Reveal>;
+              return <div key={l as string}><div className="panel p-4 flex items-center gap-3 text-sm"><Icon size={18} className="text-gold" />{l as string}</div></div>;
             })}
           </div>
 
@@ -225,7 +225,7 @@ export function RentDetailScreen({ id }: { id: string }) {
               </AnimatePresence>
             </div>
             <div className="border-t border-line pt-3 flex justify-between items-end">
-              <span className="text-sm text-muted">Total</span><TweenNumber value={total} format={inr} className="text-2xl font-bold text-gold" />
+              <span className="text-sm text-muted">Total</span><TweenNumber value={total} format={inr} className="text-2xl font-semibold text-gold" />
             </div>
             <GoldButton className="w-full" loading={pricing} onClick={book}>Continue to book</GoldButton>
             <p className="text-[11px] text-subtle text-center">{cancelPolicyText(settings, "rent")}</p>

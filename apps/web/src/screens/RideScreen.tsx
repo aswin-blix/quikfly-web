@@ -1,8 +1,6 @@
 "use client";
-import { motion } from "framer-motion";
 import { BadgeCheck, Clock, HardHat, IndianRupee, KeyRound, MapPin, Share2, ShieldCheck, Users } from "lucide-react";
 import { RidePanel } from "@/components/RidePanel";
-import { fadeUp, Reveal, StaggerGroup } from "@/components/motion";
 import { Accordion, PageHeader, SectionTitle } from "@/components/ui";
 import { inr } from "@/lib/format";
 import { Link, useQuery } from "@/lib/nav";
@@ -39,16 +37,16 @@ export function RideScreen({ service }: { service: "bike" | "car" }) {
 
       <section className="max-w-7xl mx-auto px-4 pt-20">
         <SectionTitle eyebrow="Ride options" title={service === "bike" ? "Pick how you want to zip" : "A ride for every occasion"} />
-        <StaggerGroup className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {options.map((o) => (
-            <motion.div key={o.id} variants={fadeUp} whileHover={{ y: -6 }} className="panel p-5">
+            <div key={o.id} className="panel p-5">
               <img src={service === "bike" ? serviceByKey("bike").image : o.id === "prime" || o.id === "suv" ? serviceByKey("rent").image : serviceByKey("car").image} alt="" className="w-full h-28 object-cover rounded-xl" />
               <p className="font-semibold text-lg mt-4 flex items-center justify-between">{o.name}<span className="text-xs text-muted flex items-center gap-1"><Users size={12} />{o.seats}</span></p>
               <p className="text-sm text-muted mt-1">{o.description}</p>
               <p className="text-xs text-subtle mt-3 border-t border-line pt-3">Base {inr(o.baseFare)} · {inr(o.perKm)}/km · {inr(o.perMin)}/min</p>
-            </motion.div>
+            </div>
           ))}
-        </StaggerGroup>
+        </div>
       </section>
 
       <section className="max-w-7xl mx-auto px-4 pt-20 grid lg:grid-cols-2 gap-10">
@@ -58,12 +56,10 @@ export function RideScreen({ service }: { service: "bike" | "car" }) {
             {[[MapPin, "Set pickup & drop", "Choose from saved places or search any landmark."], [IndianRupee, "Compare upfront fares", "See every option with ETA and exact price before booking."], [KeyRound, "Share OTP & ride", "Your driver starts the trip only after you share the OTP."]].map(([I, t, d], i) => {
               const Icon = I as typeof MapPin;
               return (
-                <Reveal key={t as string} delay={i * 0.1}>
-                  <li className="flex gap-4">
+                  <li key={t as string} className="flex gap-4">
                     <span className="w-11 h-11 shrink-0 rounded-xl bg-gold/10 text-gold grid place-items-center"><Icon size={20} /></span>
                     <div><p className="font-semibold">{i + 1}. {t as string}</p><p className="text-sm text-muted">{d as string}</p></div>
                   </li>
-                </Reveal>
               );
             })}
           </ol>
@@ -73,7 +69,7 @@ export function RideScreen({ service }: { service: "bike" | "car" }) {
           <div className="grid sm:grid-cols-2 gap-3">
             {[[ShieldCheck, "Verified captains"], [Share2, "Share live location"], [service === "bike" ? HardHat : Clock, service === "bike" ? "Pillion helmet provided" : "Punctual pickups"], [BadgeCheck, "Insured every trip"]].map(([I, t]) => {
               const Icon = I as typeof ShieldCheck;
-              return <Reveal key={t as string}><div className="panel p-4 flex items-center gap-3"><Icon className="text-success" size={20} /><span className="text-sm">{t as string}</span></div></Reveal>;
+              return <div key={t as string}><div className="panel p-4 flex items-center gap-3"><Icon className="text-success" size={20} /><span className="text-sm">{t as string}</span></div></div>;
             })}
           </div>
         </div>

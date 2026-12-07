@@ -207,7 +207,7 @@ export function RentalPanel({ booking }: { booking: Booking }) {
 
       <Modal open={sheet === "pickup" || sheet === "return"} onClose={() => setSheet(null)} title={sheet === "pickup" ? "Start your rental" : "End your rental"} wide>
         {(sheet === "pickup" || sheet === "return") && <Checklist rental={rental} stage={sheet} onClose={() => setSheet(null)}
-          onDone={(r) => changed(r, sheet === "pickup" ? "Rental started. Drive safe!" : r.state === "settled" ? "Car returned and deposit settled." : "Car returned. We'll settle your deposit soon.")} />}
+          onDone={(r) => changed(r, sheet === "pickup" ? "Rental started" : r.state === "settled" ? "Car returned and deposit settled." : "Car returned. We'll settle your deposit soon.")} />}
       </Modal>
       <Modal open={sheet === "extend"} onClose={() => setSheet(null)} title="Extend your rental">
         {sheet === "extend" && <Extend rental={rental} payment={booking.payment} onClose={() => setSheet(null)} onDone={(r, total) => changed(r, `Extended. ${inr(total)} added.`)} />}

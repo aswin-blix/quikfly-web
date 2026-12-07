@@ -26,6 +26,7 @@ type Phase = "plan" | "searching" | "scheduled" | "arriving" | "arrived" | "ontr
 
 /** Payment options offered for rides (net banking is checkout-only). */
 const RIDE_PAYMENTS: PaymentMethod[] = ["upi", "cash", "wallet", "card"];
+const PAYMENT_LABEL: Record<PaymentMethod, string> = { upi: "UPI", cash: "Cash", wallet: "Wallet", card: "Card", netbanking: "Netbanking" };
 
 const { arriveMs: ARRIVE_MS, tripMs: TRIP_MS } = RIDE_SIMULATION;
 
@@ -368,7 +369,7 @@ export function RidePanel({ service, initialFrom, initialTo, resume, scheduleAt,
               {stops.map((s, i) => (
                 <div key={i} className="flex items-center gap-2 pr-10">
                   <div className="flex-1 min-w-0">
-                    <PlacePicker icon={<span className="w-4 h-4 rounded-full bg-gold text-on-brand text-[10px] font-bold grid place-items-center">{i + 1}</span>}
+                    <PlacePicker icon={<span className="w-4 h-4 rounded-full bg-gold text-on-brand text-[10px] font-semibold grid place-items-center">{i + 1}</span>}
                       placeholder={`Stop ${i + 1}`} value={s} onChange={(p) => setStops((list) => list.map((x, k) => (k === i ? p : x)))} saved={saved} />
                   </div>
                   <button type="button" aria-label={`Remove stop ${i + 1}`} onClick={() => setStops((list) => list.filter((_, k) => k !== i))}
@@ -456,7 +457,7 @@ export function RidePanel({ service, initialFrom, initialTo, resume, scheduleAt,
                 )}
                 {quotes.map((q, i) => (
                   <motion.button initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} whileTap={{ scale: 0.98 }} key={q.option.id} onClick={() => setSelected(q.option.id)}
-                    className={cx("w-full flex items-center gap-3 p-3 rounded-2xl border text-left transition-all",
+                    className={cx("w-full flex items-center gap-3 p-3 rounded-2xl border text-left transition-colors",
                       selected === q.option.id ? "border-gold bg-gold/[0.07]" : "border-line hover:border-line-strong")}>
                     <img src={service === "bike" ? serviceByKey("bike").image : q.option.id === "prime" || q.option.id === "suv" ? serviceByKey("rent").image : serviceByKey("car").image} alt="" className="w-16 h-11 object-cover rounded-lg" />
                     <div className="flex-1">
@@ -467,7 +468,7 @@ export function RidePanel({ service, initialFrom, initialTo, resume, scheduleAt,
                       <p className="text-xs text-muted">{q.etaMin} min away · {q.option.description}</p>
                     </div>
                     <div className="text-right">
-                      <p className="font-bold text-lg">{inr(q.fare)}</p>
+                      <p className="font-semibold text-lg">{inr(q.fare)}</p>
                       {!!q.passSaving && <p className="text-[11px] text-success">−{inr(q.passSaving)} surge</p>}
                       {q.surge > 1 && topSurge > 1 && !quotes.every((x) => x.surge === topSurge) && <p className="text-[11px] text-warning">×{q.surge} surge</p>}
                       {!!q.nightCharge && <p className="text-[11px] text-muted">incl. {inr(q.nightCharge)} night</p>}
@@ -481,7 +482,7 @@ export function RidePanel({ service, initialFrom, initialTo, resume, scheduleAt,
                     return (
                       <button key={p} data-on={payment === p} onClick={() => setPayment(p)} disabled={short}
                         title={short ? `Wallet balance ${inr(user!.walletBalance)} is not enough` : undefined}
-                        className="chip uppercase !text-xs disabled:opacity-40 disabled:cursor-not-allowed">{p}</button>
+                        className="chip !text-xs disabled:opacity-40 disabled:cursor-not-allowed">{PAYMENT_LABEL[p]}</button>
                     );
                   })}
                 </div>
@@ -546,17 +547,17 @@ export function RidePanel({ service, initialFrom, initialTo, resume, scheduleAt,
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="label !text-success">{phase === "arrived" ? "Your captain is here" : phase === "arriving" ? (live ? "Captain on the way" : "Driver on the way") : "On trip"}</p>
-                <p className="text-2xl font-bold">{phase === "arrived" ? "Meet at the pickup" : phase === "arriving" ? `Arriving in ${etaLeft} min` : `${tripLeft} min to drop`}</p>
+                <p className="text-2xl font-semibold">{phase === "arrived" ? "Meet at the pickup" : phase === "arriving" ? `Arriving in ${etaLeft} min` : `${tripLeft} min to drop`}</p>
                 {phase === "arrived" && <p className="text-xs text-muted mt-1">Tell your captain your PIN to start the trip.</p>}
               </div>
               {onTheWay && (
                 <div className="text-center">
                   <p className="label">{user?.ridePin && ride.otp === user.ridePin ? "Your PIN" : "OTP"}</p>
-                  <p className="text-2xl font-bold tracking-widest text-gold">{ride.otp}</p>
+                  <p className="text-2xl font-semibold tracking-widest text-gold tabular-nums font-mono">{ride.otp}</p>
                 </div>
               )}
             </div>
-            <div className="h-1.5 rounded-full bg-line overflow-hidden"><div className="h-full bg-gradient-to-r from-gold-deep to-gold" style={{ width: `${progress * 100}%` }} /></div>
+            <div className="h-1.5 rounded-full bg-line overflow-hidden"><div className="h-full bg-gold" style={{ width: `${progress * 100}%` }} /></div>
             <div className="flex items-center gap-3 p-3 rounded-2xl bg-ink/60 border border-line">
               <div className="w-12 h-12 rounded-full btn-gold grid place-items-center text-lg">{ride.driver.name[0]}</div>
               <div className="flex-1">
@@ -567,18 +568,18 @@ export function RidePanel({ service, initialFrom, initialTo, resume, scheduleAt,
             </div>
             <div className="flex items-center justify-between p-3 rounded-2xl bg-gold/[0.06] border border-gold/30">
               <div><p className="text-sm text-soft">{ride.driver.vehicle}</p><p className="text-xs text-subtle">{ride.quote.option.name}</p></div>
-              <p className="font-mono font-bold bg-white text-on-brand border border-line px-2 py-1 rounded text-sm">{ride.driver.plate}</p>
+              <p className="font-mono font-semibold bg-white text-on-brand border border-line px-2 py-1 rounded text-sm">{ride.driver.plate}</p>
             </div>
             <div className="text-sm space-y-1.5">
               <p className="flex gap-2"><MapPin size={16} className="text-success shrink-0" />{ride.pickup.name}</p>
               <p className="flex gap-2"><Navigation size={16} className="text-gold shrink-0" />{ride.drop.name}</p>
             </div>
             <div className="flex items-center justify-between text-sm border-t border-line pt-3">
-              <span className="text-muted">Fare ({ride.payment.toUpperCase()}){creditsPaid > 0 && <span className="block text-xs text-success">{inr(creditsPaid)} paid with credits</span>}</span><span className="font-bold text-lg">{inr(ride.quote.fare - creditsPaid)}</span>
+              <span className="text-muted">Fare ({ride.payment.toUpperCase()}){creditsPaid > 0 && <span className="block text-xs text-success">{inr(creditsPaid)} paid with credits</span>}</span><span className="font-semibold text-lg">{inr(ride.quote.fare - creditsPaid)}</span>
             </div>
             <div className="flex gap-2">
               <button type="button" onClick={() => setSosOpen(true)} aria-label="SOS: safety options"
-                className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-danger text-on-brand text-sm font-bold hover:opacity-90"><Siren size={16} />SOS</button>
+                className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-danger text-on-brand text-sm font-semibold hover:opacity-90"><Siren size={16} />SOS</button>
               <button type="button" onClick={() => shareTrip()} className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border border-line text-sm hover:border-line-strong"><Share2 size={16} className="text-success" />Share trip</button>
               {onTheWay && !cancelling && <button onClick={() => setCancelling(true)} className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border border-danger/30 text-danger text-sm hover:bg-danger/10"><X size={16} />Cancel</button>}
             </div>
@@ -610,7 +611,7 @@ export function RidePanel({ service, initialFrom, initialTo, resume, scheduleAt,
         {ride?.driver && phase === "done" && (
           <div className="text-center space-y-4 py-4">
             <p className="label !text-success">You have arrived</p>
-            <p className="text-3xl font-bold">{inr(ride.quote.fare - creditsPaid)}</p>
+            <p className="text-3xl font-semibold">{inr(ride.quote.fare - creditsPaid)}</p>
             <p className="text-sm text-muted">{ride.quote.distanceKm} km · {ride.quote.durationMin} min · paid via {ride.payment.toUpperCase()}{creditsPaid > 0 ? ` + ${inr(creditsPaid)} credits` : ""}</p>
             {creditsEarned(settings, service, ride.quote.fare - creditsPaid) > 0 && (
               <p className="text-sm text-gold flex items-center justify-center gap-1.5"><Coins size={15} />{inr(creditsEarned(settings, service, ride.quote.fare - creditsPaid))} QuikFly Credits earned</p>
@@ -618,10 +619,10 @@ export function RidePanel({ service, initialFrom, initialTo, resume, scheduleAt,
             <p className="text-sm">Rate your ride with {ride.driver.name}</p>
             <div className="flex justify-center gap-1">
               {[1, 2, 3, 4, 5].map((n) => (
-                <motion.button key={n} whileHover={{ scale: 1.2 }} whileTap={{ scale: 0.9 }} animate={n <= rating ? { scale: [1, 1.35, 1] } : {}}
-                  onClick={() => { setRating(n); toast("Thanks for your feedback!"); }} aria-label={`${n} stars`}>
-                  <Star size={30} className={n <= rating ? "fill-gold text-gold" : "text-faint"} />
-                </motion.button>
+                <button key={n} onClick={() => { setRating(n); toast("Thanks for your feedback"); }} aria-label={`${n} stars`}
+                  className="p-0.5 rounded transition-colors hover:text-gold">
+                  <Star size={30} strokeWidth={1.5} className={n <= rating ? "fill-gold text-gold" : "text-faint"} />
+                </button>
               ))}
             </div>
             <GoldButton className="w-full" onClick={() => { reset(); setDrop(null); }}>Book another ride</GoldButton>

@@ -152,7 +152,7 @@ export function OtpInput({ value, onChange, autoFocus = true }: { value: string;
       <div className="grid grid-cols-4 gap-3 pointer-events-none">
         {[0, 1, 2, 3].map((i) => (
           <motion.div key={i} animate={{ scale: value.length === i ? 1.05 : 1 }}
-            className={cx("h-14 rounded-xl border bg-ink grid place-items-center text-2xl font-bold transition-colors", value.length === i ? "border-gold" : "border-line")}>
+            className={cx("h-14 rounded-xl border bg-ink grid place-items-center text-2xl font-semibold transition-colors", value.length === i ? "border-gold" : "border-line")}>
             {value[i] ?? ""}
           </motion.div>
         ))}

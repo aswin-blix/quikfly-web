@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Caravan, Check, Fuel, Route, ShieldCheck, Users, X } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
-import { Reveal, TweenNumber } from "@/components/motion";
+import { TweenNumber } from "@/components/motion";
 import { Counter, GoldButton, PageHeader, SectionTitle, Segmented } from "@/components/ui";
 import { useConfig, useSettings } from "@/components/ConfigProvider";
 import { useTravelVehicles } from "@/components/catalog-hooks";
@@ -89,10 +89,10 @@ export function TravelRentalsScreen() {
         <motion.div layout className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
           <AnimatePresence mode="popLayout">
             {fits.map((v) => (
-              <motion.div key={v.id} layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} whileHover={{ y: -6 }}
+              <motion.div key={v.id} layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
                 className={cx("panel overflow-hidden flex flex-col group", compare.includes(v.id) && "!border-gold/60")}>
                 <div className="on-media relative h-40 overflow-hidden">
-                  <img src={vehicleImg(v)} alt={v.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <img src={vehicleImg(v)} alt={v.name} className="w-full h-full object-cover" />
                   <label className="absolute top-3 right-3 flex items-center gap-1.5 text-xs bg-black/60 backdrop-blur px-2 py-1 rounded cursor-pointer">
                     <input type="checkbox" checked={compare.includes(v.id)} onChange={() => toggleCompare(v.id)} className="accent-brand" />Compare
                   </label>
@@ -102,7 +102,7 @@ export function TravelRentalsScreen() {
                   <div className="flex flex-wrap gap-1.5">{v.features.map((f) => <span key={f} className="text-[11px] text-muted border border-line rounded-full px-2 py-0.5">{f}</span>)}</div>
                   <p className="text-xs text-subtle">{type === "local" ? `${inr(v.localPackage)} per day` : `${inr(v.perKm)}/km · min ${v.minKmPerDay} km/day · bata ${inr(v.driverBataPerDay)}/day`}</p>
                   <div className="mt-auto pt-3 border-t border-line flex items-end justify-between">
-                    <div><p className="text-[11px] text-subtle">Estimated fare</p><TweenNumber value={estimate(v)} format={inr} className="text-xl font-bold text-gold" /></div>
+                    <div><p className="text-[11px] text-subtle">Estimated fare</p><TweenNumber value={estimate(v)} format={inr} className="text-xl font-semibold text-gold" /></div>
                     <GoldButton className="!py-2 !px-4 text-sm" loading={pricing === v.id} onClick={() => book(v)}>Book</GoldButton>
                   </div>
                 </div>
@@ -135,7 +135,7 @@ export function TravelRentalsScreen() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[[ShieldCheck, "Verified drivers", "Every driver's licence and background checked before they drive for us."], [Route, "Transparent billing", "Per-km pricing with minimums shown upfront."], [Fuel, "Fuel included", "Fuel included in per-km rate; no surprise top-ups."], [Check, "Clean & checked", "Every vehicle inspected and cleaned before pickup."]].map(([I, t, d], i) => {
             const Icon = I as typeof Route;
-            return <Reveal key={t as string} delay={i * 0.08}><div className="panel p-6 h-full"><Icon className="text-gold" /><p className="font-semibold mt-4">{t as string}</p><p className="text-sm text-muted mt-1">{d as string}</p></div></Reveal>;
+            return <div key={t as string}><div className="panel p-6 h-full"><Icon className="text-gold" /><p className="font-semibold mt-4">{t as string}</p><p className="text-sm text-muted mt-1">{d as string}</p></div></div>;
           })}
         </div>
       </section>

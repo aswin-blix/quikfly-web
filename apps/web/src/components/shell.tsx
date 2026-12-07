@@ -88,7 +88,7 @@ function Header({ onOpenServices }: { onOpenServices: () => void }) {
       animate={{ y: hidden ? "-100%" : "0%" }} transition={{ duration: 0.3, ease: "easeOut" }}
       className={cx("no-print sticky top-0 z-40 transition-colors duration-300", scrolled ? "bg-ink/85 backdrop-blur-xl border-b border-fg/5" : "bg-transparent")}>
       {DEMO_OTP && (
-        <div className="text-center text-[11px] tracking-wide py-1 bg-gold/10 text-gold-pale border-b border-gold/10">
+        <div className="text-center text-xs py-1 bg-gold/10 text-gold-pale border-b border-gold/10">
           {t(DEMO_MODE ? "bannerDemo" : "bannerPreview")} · {t("bannerOtp")} <b>{DEMO_OTP}</b>
         </div>
       )}
@@ -115,7 +115,7 @@ function Header({ onOpenServices }: { onOpenServices: () => void }) {
               <AnimatePresence>
                 {unread > 0 && (
                   <motion.span key={unread} initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
-                    className="absolute top-0.5 right-0.5 bg-brand text-on-brand text-[10px] font-bold rounded-full min-w-4 h-4 px-1 grid place-items-center">{unread > 9 ? "9+" : unread}</motion.span>
+                    className="absolute top-0.5 right-0.5 bg-brand text-on-brand text-[10px] font-semibold rounded-full min-w-4 h-4 px-1 grid place-items-center">{unread > 9 ? "9+" : unread}</motion.span>
                 )}
               </AnimatePresence>
             </Link>
@@ -127,7 +127,7 @@ function Header({ onOpenServices }: { onOpenServices: () => void }) {
             <AnimatePresence>
               {live > 0 && (
                 <motion.span key={live} initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
-                  className="absolute -top-0.5 right-0.5 bg-brand text-on-brand text-[10px] font-bold rounded-full w-4 h-4 grid place-items-center">{live}</motion.span>
+                  className="absolute -top-0.5 right-0.5 bg-brand text-on-brand text-[10px] font-semibold rounded-full w-4 h-4 grid place-items-center">{live}</motion.span>
               )}
             </AnimatePresence>
           </Link>

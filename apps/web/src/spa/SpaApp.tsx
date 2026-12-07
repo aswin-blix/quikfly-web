@@ -1,10 +1,8 @@
 "use client";
 // Single-file demo build: same screens, routed in memory (see lib/nav.tsx).
 import { AnimatePresence } from "framer-motion";
-import { useEffect } from "react";
 import { PageTransition, Shell } from "@/components/shell";
 import { SpaNavProvider, usePath } from "@/lib/nav";
-import { ScrollTrigger } from "@/lib/gsap";
 import { HomeScreen } from "@/screens/HomeScreen";
 import { RideScreen } from "@/screens/RideScreen";
 import { BusResultsScreen, BusScreen } from "@/screens/BusScreens";
@@ -56,7 +54,6 @@ const ROUTES: [RegExp, (m: RegExpMatchArray) => React.ReactNode][] = [
 
 function Router() {
   const path = usePath();
-  useEffect(() => { const t = setTimeout(() => ScrollTrigger.refresh(), 600); return () => clearTimeout(t); }, [path]);
   let node: React.ReactNode = <NotFoundScreen />;
   for (const [re, render] of ROUTES) {
     const m = path.match(re);

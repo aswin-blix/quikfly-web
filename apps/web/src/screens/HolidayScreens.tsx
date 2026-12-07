@@ -1,15 +1,14 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { BedDouble, CalendarDays, Camera, Car, Check, Clock, Hotel, Palmtree, PhoneCall, Plane, ShieldCheck, Star, Users, Utensils } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import { SceneArt } from "@/components/SceneArt";
-import { Reveal, Tilt, TweenNumber } from "@/components/motion";
+import { TweenNumber } from "@/components/motion";
 import { Breadcrumbs, Counter, Empty, GoldButton, Modal, PageHeader, SectionTitle, Segmented, Spinner } from "@/components/ui";
 import { useConfig, useSettings } from "@/components/ConfigProvider";
 import { api } from "@/lib/api";
 import { cx, inr, prettyDate, todayISO } from "@/lib/format";
-import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { Link, useNav, useQuery } from "@/lib/nav";
 import { cancelPolicyText, childPrice, fareDateFor, departureMonth, departureStatus, type DepartureView, type TourPackage, type TourTheme } from "@quikfly/shared";
 import { useTours } from "@/components/catalog-hooks";
@@ -136,12 +135,11 @@ function NextDeparture({ t, filter = {} }: { t: TourPackage; filter?: DepartureF
 function TourCard({ t, filter }: { t: TourPackage; filter?: DepartureFilter }) {
   const settings = useSettings();
   return (
-    <Tilt max={5}>
       <Link href={`/holidays/${t.slug}`} className="group panel overflow-hidden block hover:border-gold/50 transition-colors h-full">
         <div className="on-media relative h-48 overflow-hidden">
-          <SceneArt tour={t} className="absolute inset-0 w-full h-full transition-transform duration-700 group-hover:scale-110" />
+          <SceneArt tour={t} className="absolute inset-0 w-full h-full" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent" />
-          {t.tag && <span className="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wide bg-brand text-on-brand px-2 py-1 rounded">{t.tag}</span>}
+          {t.tag && <span className="absolute top-3 left-3 text-xs font-medium bg-brand text-on-brand px-2 py-1 rounded">{t.tag}</span>}
           <span className="absolute top-3 right-3 text-xs flex items-center gap-1 bg-black/60 backdrop-blur px-2 py-1 rounded"><Star size={11} className="fill-gold text-gold" />{t.rating}</span>
           <div className="absolute bottom-3 left-4 right-4">
             <p className="text-xs text-white/70">{t.location}</p>
@@ -157,12 +155,11 @@ function TourCard({ t, filter }: { t: TourPackage; filter?: DepartureFilter }) {
           <ul className="text-sm text-soft space-y-1">{t.highlights.map((h) => <li key={h} className="flex gap-2"><Check size={14} className="text-gold mt-0.5 shrink-0" />{h}</li>)}</ul>
           <NextDeparture t={t} filter={filter} />
           <div className="flex items-end justify-between pt-3 border-t border-line">
-            <div><p className="text-[11px] text-subtle">per person{settings.gstTours ? " + GST" : ""}</p><p className="text-xl font-bold text-gold">{inr(t.price)}</p></div>
+            <div><p className="text-[11px] text-subtle">per person{settings.gstTours ? " + GST" : ""}</p><p className="text-xl font-semibold text-gold">{inr(t.price)}</p></div>
             <span className="text-sm text-gold group-hover:translate-x-1 transition-transform">View details →</span>
           </div>
         </div>
       </Link>
-    </Tilt>
   );
 }
 
@@ -176,7 +173,6 @@ export function HolidayDetailScreen({ slug }: { slug: string }) {
   const [callback, setCallback] = useState(false);
   const calendar = useConfig()?.fareCalendar ?? [];
   const tour = TOURS.find((t) => t.slug === slug);
-  const ref = useRef<HTMLDivElement>(null);
   const { setDraft, toast } = useApp();
   const nav = useNav();
   const [date, setDate] = useState(todayISO(14));
@@ -184,13 +180,6 @@ export function HolidayDetailScreen({ slug }: { slug: string }) {
   const [adults, setAdults] = useState(2);
   const [kids, setKids] = useState(0);
   const [tab, setTab] = useState<"itinerary" | "inclusions" | "policies">("itinerary");
-
-  useGSAP(() => {
-    if (prefersReducedMotion() || !ref.current) return;
-    gsap.to(".detail-art", { yPercent: 25, ease: "none", scrollTrigger: { trigger: ".detail-hero", start: "top top", end: "bottom top", scrub: true } });
-    gsap.from(".itin-line", { scaleY: 0, transformOrigin: "top", ease: "none", scrollTrigger: { trigger: ".itin", start: "top 75%", end: "bottom 70%", scrub: true } });
-    gsap.utils.toArray<HTMLElement>(".itin-day").forEach((el) => gsap.from(el, { opacity: 0, x: 30, duration: 0.6, scrollTrigger: { trigger: el, start: "top 88%" } }));
-  }, { scope: ref, dependencies: [tab] });
 
   if (!toursList) return <div className="max-w-7xl mx-auto px-4 py-24 grid place-items-center text-gold" role="status" aria-label="Loading"><Spinner size={28} /></div>;
   if (!tour) return <div className="max-w-7xl mx-auto px-4 py-20"><Empty icon={<Palmtree size={40} />} text="Package not found." action={<Link href="/holidays" className="text-gold">Browse holidays</Link>} /></div>;
@@ -231,7 +220,7 @@ export function HolidayDetailScreen({ slug }: { slug: string }) {
   const facts: [typeof Hotel, string][] = [[Clock, `${tour.days} days / ${tour.nights} nights`], [BedDouble, `${tour.hotelStars}★ hotels`], [Utensils, tour.meals], transportFact(tour), [Camera, "Sightseeing"]];
 
   return (
-    <div ref={ref}>
+    <div>
       <section className="detail-hero relative h-[380px] sm:h-[460px] overflow-hidden -mt-16">
         <div className="detail-art absolute inset-0"><SceneArt tour={tour} className="w-full h-full" /></div>
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/70" />
@@ -244,13 +233,13 @@ export function HolidayDetailScreen({ slug }: { slug: string }) {
 
       <div className="max-w-7xl mx-auto px-4 grid lg:grid-cols-[1fr_360px] gap-8 mt-6">
         <div className="min-w-0">
-          <motion.div initial="hidden" animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06 } } }} className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             {facts.map(([I, l]) => (
-              <motion.div key={l} variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } }} className="panel p-3 flex flex-col items-center gap-2 text-center text-xs text-soft">
-                <I size={20} className="text-gold" />{l}
-              </motion.div>
+              <div key={l} className="panel p-3 flex flex-col items-center gap-2 text-center text-xs text-soft">
+                <I size={18} strokeWidth={1.5} className="text-gold" />{l}
+              </div>
             ))}
-          </motion.div>
+          </div>
 
           <div className="sticky top-16 z-10 bg-ink/90 backdrop-blur mt-8 py-3 -mx-1 px-1">
             <Segmented id="detail-tab" value={tab} onChange={setTab} options={[["itinerary", "Itinerary"], ["inclusions", "Inclusions"], ["policies", "Policies"]]} />
@@ -260,10 +249,10 @@ export function HolidayDetailScreen({ slug }: { slug: string }) {
             <motion.div key={tab} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.25 }} className="mt-4">
               {tab === "itinerary" && (
                 <ol className="itin relative pl-10 space-y-5">
-                  <span className="itin-line absolute left-[15px] top-2 bottom-2 w-px bg-gradient-to-b from-gold via-gold/50 to-transparent" />
+                  <span className="itin-line absolute left-[15px] top-2 bottom-2 w-px bg-gold/40" />
                   {tour.itinerary.map((d, i) => (
                     <li key={i} className="itin-day relative panel p-5">
-                      <span className="absolute -left-10 top-5 w-8 h-8 rounded-full bg-ink border border-gold grid place-items-center text-xs text-gold font-bold">{i + 1}</span>
+                      <span className="absolute -left-10 top-5 w-8 h-8 rounded-full bg-ink border border-gold grid place-items-center text-xs text-gold font-semibold">{i + 1}</span>
                       <p className="label !text-gold">Day {i + 1}</p>
                       <p className="mt-1">{d}</p>
                     </li>
@@ -289,7 +278,7 @@ export function HolidayDetailScreen({ slug }: { slug: string }) {
 
         <aside className="lg:sticky lg:top-24 h-fit">
           <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }} className="panel gold-border p-5 space-y-4">
-            <div><p className="text-xs text-subtle">{deps.length ? "Per person on this departure" : "Starting from"}</p><p className="text-3xl font-bold text-gold">{inr(adultPrice)}<span className="text-sm text-muted font-normal"> /person{settings.gstTours ? ` + ${settings.gstTours}% GST` : ""}</span></p></div>
+            <div><p className="text-xs text-subtle">{deps.length ? "Per person on this departure" : "Starting from"}</p><p className="text-3xl font-semibold text-gold">{inr(adultPrice)}<span className="text-sm text-muted font-normal"> /person{settings.gstTours ? ` + ${settings.gstTours}% GST` : ""}</span></p></div>
             {deps.length ? (
               <fieldset>
                 <legend className="label">Group departure</legend>
@@ -319,7 +308,7 @@ export function HolidayDetailScreen({ slug }: { slug: string }) {
             <Counter label="Children (5–11)" value={kids} min={0} onChange={setKids} />
             <div className="border-t border-line pt-3 flex justify-between items-end">
               <span className="text-sm text-muted">Total incl. GST</span>
-              <TweenNumber value={subtotal + taxes} format={inr} className="text-2xl font-bold" />
+              <TweenNumber value={subtotal + taxes} format={inr} className="text-2xl font-semibold" />
             </div>
             {peak && <p className="text-xs text-muted" role="note">Includes {peak.name} ({peak.percent > 0 ? "+" : "−"}{Math.abs(peak.percent)}% on these dates).</p>}
             <GoldButton className="w-full" loading={pricing} onClick={book} disabled={deps.length > 0 && !dep}>Book now</GoldButton>
@@ -343,7 +332,7 @@ export function HolidayDetailScreen({ slug }: { slug: string }) {
       {similar.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 pt-20">
           <SectionTitle eyebrow="You may also like" title="Similar getaways" />
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">{similar.map((t, i) => <Reveal key={t.id} delay={i * 0.08}><TourCard t={t} /></Reveal>)}</div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">{similar.map((t, i) => <div key={t.id}><TourCard t={t} /></div>)}</div>
         </section>
       )}
     </div>
